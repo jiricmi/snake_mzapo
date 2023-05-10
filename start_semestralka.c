@@ -4,15 +4,20 @@
 // defines
 #define LCD_WIDTH 480
 #define LCD_HEIGTH 320
+#define BLACK 0x0000
+#define BLUE 0x001F
+#define RED 0xF800
+#define GREEN 0x07E0
+#define CYAN 0x07FF
+#define MAGENTA 0xF81F
+#define YELLOW 0xFFE0
+#define WHITE 0xFFFF
 
 #include <stdlib.h>
 #include <stdio.h>
-#include <time.h>
 #include "mzapo_parlcd.h"
 #include "mzapo_phys.h"
 #include "mzapo_regs.h"
-
-
 
 unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
@@ -55,7 +60,7 @@ void draw_rect(const unsigned int x, const unsigned int y, const unsigned int si
 /* init on start */
 void init() {
     // init display
-    display_buffer = (unsigned short int *) malloc(LCD_HEIGTH * LCD_WIDTH * 2);
+    display_buffer = (unsigned short int *)malloc(LCD_HEIGTH * LCD_WIDTH * 2);
     parlcd_mem_base = map_phys_address(PARLCD_REG_BASE_PHYS, PARLCD_REG_SIZE, 0);
     if (parlcd_mem_base == NULL) {
         fprintf(stderr, "Cannot map phys lcd\n");
@@ -83,7 +88,10 @@ void end_main() {
 int main(int argc, char *argv[]) {
     // init
     init();
-    draw_rect(100, 150, 20, 0x1f<<5);
+    draw_rect(100, 150, 25, MAGENTA);
+    draw_rect(100, 150, 25, MAGENTA);
+    draw_rect(100, 150, 25, MAGENTA);
+    draw_rect(100, 150, 25, MAGENTA);
     display_refresh();
 
     //end of main
