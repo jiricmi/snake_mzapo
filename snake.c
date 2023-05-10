@@ -87,6 +87,15 @@ void remove_body_part(struct snake_t* snake) {
     }
 }
 
+struct snake* create_snake_first() {
+	struct snake* snake = malloc_snake();
+	for(int i = 0; i < 3; i++) {
+		add_body_part(snake, 8+i, 5); 
+	}
+	return snake;
+
+}
+
 void remove_snake(struct snake_t* snake) {
 
 }

@@ -19,20 +19,20 @@
 #include "mzapo_parlcd.h"
 #include "mzapo_phys.h"
 #include "mzapo_regs.h"
-
+#include "snake.h"
 unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
 unsigned short board_values[10][19] = {
         {5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5},
-        {5,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,5,0,5},
-        {5,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,5,0,5},
-        {5,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,5},
+        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,5},
+        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,5},
         {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
         {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
-        {5,0,0,0,0,0,0,0,0,0,5,5,5,5,0,0,0,0,5},
-        {5,0,0,5,0,0,0,0,0,0,0,0,0,5,0,0,0,0,5},
-        {5,0,0,5,0,0,0,0,0,0,0,0,0,5,0,0,0,0,5},
-        {5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5}
+        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
+        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
+        {5,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
+        {5,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
+        {5,5,5,5,5,5,5,5,5,5,5,5,5,0,5,5,5,5,5}
 };
 
 void background_init() {
@@ -105,9 +105,20 @@ void draw_board() {
     }
 }
 
+
+void draw_snake(struct snake_t* snake) {
+	struct body_part_t* part = snake->head;
+	for (int i = 0; i < snake->size; i++) {
+		draw_rect(25*part->x, 25*part->y, 25, snake->color);
+		part = part->next;
+	}
+}
+
 int main(int argc, char *argv[]) {
     // init
     init();
+    struct snake_t* snake = create_snake_first(); 
+	draw_snake(snake);
     draw_board();
     display_refresh();
 

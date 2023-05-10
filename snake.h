@@ -11,6 +11,6 @@ struct snake_t* malloc_snake();
 void move_snake(struct snake_t* snake, const unsigned int x, const unsigned int y);
 void add_body_part(struct snake_t* snake, const unsigned int x, const unsigned int y);
 void remove_body_part(struct snake_t* snake);
-
+struct snake_t* create_snake_first();
 
 #endif //APO_PROJECT_SNAKE_H
