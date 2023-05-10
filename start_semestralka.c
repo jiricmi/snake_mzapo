@@ -12,15 +12,20 @@
 #define MAGENTA 0xF81F
 #define YELLOW 0xFFE0
 #define WHITE 0xFFFF
+#define LCD_CENTER_X 240
+#define LCD_CENTER_Y 160
 
 #include <stdlib.h>
 #include <stdio.h>
 #include "mzapo_parlcd.h"
 #include "mzapo_phys.h"
 #include "mzapo_regs.h"
+#include "snake.h"
 
 unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
+
+
 
 void background_init() {
     int c = 0;
@@ -92,6 +97,8 @@ int main(int argc, char *argv[]) {
     draw_rect(100, 150, 25, MAGENTA);
     draw_rect(100, 150, 25, MAGENTA);
     draw_rect(100, 150, 25, MAGENTA);
+    struct snake_t* snake = malloc_snake();
+    add_body_part(snake, 100, 200);
     display_refresh();
 
     //end of main

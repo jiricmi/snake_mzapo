@@ -9,7 +9,7 @@ LDFLAGS += -static
 LDLIBS += -lrt -lpthread
 #LDLIBS += -lm
 
-SOURCES = start_semestralka.c mzapo_phys.c mzapo_parlcd.c serialize_lock.c
+SOURCES = start_semestralka.c mzapo_phys.c mzapo_parlcd.c serialize_lock.c snake.c
 SOURCES += font_prop14x16.c font_rom8x16.c
 TARGET_EXE = snake_semestralwork
 TARGET_IP ?= 192.168.223.148
