@@ -1,6 +1,5 @@
 #define _POSIX_C_SOURCE 200112L
 
-
 // defines
 #define LCD_WIDTH 480
 #define LCD_HEIGTH 320
@@ -12,6 +11,8 @@
 #define MAGENTA 0xF81F
 #define YELLOW 0xFFE0
 #define WHITE 0xFFFF
+#define LCD_CENTER_X 240
+#define LCD_CENTER_Y 160
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -21,6 +22,18 @@
 
 unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
+unsigned short board_values[10][19] = {
+        {5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5},
+        {5,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,5,0,5},
+        {5,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,5,0,5},
+        {5,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,5},
+        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
+        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
+        {5,0,0,0,0,0,0,0,0,0,5,5,5,5,0,0,0,0,5},
+        {5,0,0,5,0,0,0,0,0,0,0,0,0,5,0,0,0,0,5},
+        {5,0,0,5,0,0,0,0,0,0,0,0,0,5,0,0,0,0,5},
+        {5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5}
+};
 
 void background_init() {
     int c = 0;
@@ -83,15 +96,19 @@ void end_main() {
     free(display_buffer);
     exit(0);
 }
-
+void draw_board() {
+    for (int y = 0; y < 10; y++) {
+        for (int x = 0; x < 19; x++) {
+            if (board_values[y][x] == 5)
+                draw_rect(25*x, 25*y, 25, GREEN);
+        }
+    }
+}
 
 int main(int argc, char *argv[]) {
     // init
     init();
-    draw_rect(100, 150, 25, MAGENTA);
-    draw_rect(100, 150, 25, MAGENTA);
-    draw_rect(100, 150, 25, MAGENTA);
-    draw_rect(100, 150, 25, MAGENTA);
+    draw_board();
     display_refresh();
 
     //end of main
