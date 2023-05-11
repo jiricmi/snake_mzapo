@@ -1,8 +1,16 @@
 #define _POSIX_C_SOURCE 200112L
+#include <stdlib.h>
+#include <stdio.h>
+#include "mzapo_parlcd.h"
+#include "mzapo_phys.h"
+#include "mzapo_regs.h"
+#include "snake.h"
+#include <time.h>
 
 // defines
 #define LCD_WIDTH 480
 #define LCD_HEIGTH 320
+
 #define BLACK 0x0000
 #define BLUE 0x001F
 #define RED 0xF800
@@ -13,27 +21,24 @@
 #define WHITE 0xFFFF
 #define LCD_CENTER_X 240
 #define LCD_CENTER_Y 160
+#define BLOCK_SIZE 25
 
-#include <stdlib.h>
-#include <stdio.h>
-#include "mzapo_parlcd.h"
-#include "mzapo_phys.h"
-#include "mzapo_regs.h"
-#include "snake.h"
 unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
 unsigned short board_values[10][19] = {
-        {5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5},
-        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,5},
-        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,5},
-        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
-        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
-        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
-        {5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
-        {5,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
-        {5,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5},
-        {5,5,5,5,5,5,5,5,5,5,5,5,5,0,5,5,5,5,5}
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
 };
+
+unsigned int direction = 0; // 0-west 1-south 2-east 3-west
 
 void background_init() {
     int c = 0;
@@ -65,7 +70,7 @@ void draw_pixel(int x, int y, const unsigned short int color) {
 void draw_rect(const unsigned int x, const unsigned int y, const unsigned int size,const unsigned short int color) {
     for(unsigned int i = 0; i < size; ++i) {
         for(unsigned int j = 0; j < size; ++j) {
-            draw_pixel(x+i, y+j, color);
+            draw_pixel(size*x+i, size*y+j, color);
         }
     }
 }
@@ -99,28 +104,87 @@ void end_main() {
 void draw_board() {
     for (int y = 0; y < 10; y++) {
         for (int x = 0; x < 19; x++) {
-            if (board_values[y][x] == 5)
-                draw_rect(25*x, 25*y, 25, GREEN);
+            switch(board_values[y][x]) {
+                case 1:
+                    draw_rect(x, y, BLOCK_SIZE, MAGENTA);
+                    break;
+                case 5:
+                    draw_rect(x, y, BLOCK_SIZE, GREEN);
+                    break;
+                default:
+                    draw_rect(x, y, BLOCK_SIZE, BLACK);
+
+            }
         }
     }
 }
 
+short int draw_part(const unsigned int x, const unsigned int y) {
+    if(board_values[y][x] == 0) {
+        board_values[y][x] = 1;
+        return 0;
+    } else {
+        return 1;
+    }
+}
 
 void draw_snake(struct snake_t* snake) {
-	struct body_part_t* part = snake->head;
-	for (int i = 0; i < snake->size; i++) {
-		draw_rect(25*part->x, 25*part->y, 25, snake->color);
-		part = part->next;
-	}
+    struct body_part_t* part = snake->head;
+    while(part != NULL){
+        draw_part(part->x, part->y);
+        part = part->next;
+    }
 }
+
+void remove_tail(int sum) {
+    if(sum == -1) {
+        fprintf(stderr, "nebyl vyhozen zadny prvek");
+    } else {
+        int y = sum/19;
+        int x = sum - (y*19);
+        board_values[y][x] = 0;
+    }
+}
+
+void direction_func(int* x, int* y) {
+    switch(direction) {
+        case 0:
+            *x += 1;
+            break;
+        case 1:
+            *y += 1;
+            break;
+        case 2:
+            *x -= 1;
+            break;
+        case 3:
+            *y -= 1;
+    }
+    *x = *x%19;
+    *y = *y%10;
+}
+
+
 
 int main(int argc, char *argv[]) {
     // init
     init();
+    struct timespec loop_delay = {.tv_sec = 0, .tv_nsec = 200 * 1000 * 1000};
     struct snake_t* snake = create_snake_first(); 
 	draw_snake(snake);
     draw_board();
     display_refresh();
+    int x = 9;
+    int y = 5;
+    while(1) {
+        int sum = move_snake(snake, x, y);
+        remove_tail(sum);
+        draw_snake(snake);
+        draw_board();
+        display_refresh();
+        direction_func(&x, &y);
+        clock_nanosleep(CLOCK_MONOTONIC, 0, &loop_delay, NULL);
+    }
 
     //end of main
     //end_main();

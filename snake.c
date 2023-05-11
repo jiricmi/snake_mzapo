@@ -5,29 +5,12 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-struct body_part_t {
-    struct body_part_t* next;
-    struct body_part_t* previous;
-    unsigned int x;
-    unsigned int y;
-};
-
-
-struct snake_t{
-    unsigned short int color;
-    size_t size;
-    struct body_part_t* head;
-    struct body_part_t* tail;
-};
-
 struct body_part_t* malloc_body() {
     struct body_part_t* body = (struct body_part_t*) malloc(sizeof(struct body_part_t));
     if(body == NULL) {
         fprintf(stderr, "Cannot malloc body\n");
         exit(1);
     }
-    body->next = NULL;
-    body->previous = NULL;
     return body;
 }
 
@@ -39,15 +22,15 @@ struct snake_t* malloc_snake() {
     }
     snake->tail = NULL;
     snake->head = NULL;
-    snake->color = 0x07E0;
+    snake->color = 0xF81F;
     snake->size = 0;
 
     return snake;
 }
 
-void move_snake(struct snake_t* snake, const unsigned int x, const unsigned int y) {
+int move_snake(struct snake_t* snake, const unsigned int x, const unsigned int y) {
     add_body_part(snake, x, y);
-    remove_body_part(snake);
+    return remove_body_part(snake);
 }
 
 void add_body_part(struct snake_t* snake, const unsigned int x, const unsigned int y) {
@@ -68,9 +51,12 @@ void add_body_part(struct snake_t* snake, const unsigned int x, const unsigned i
 }
 
 /*removes body part from part*/
-void remove_body_part(struct snake_t* snake) {
+int remove_body_part(struct snake_t* snake) {
+    int x,y;
     if(snake->tail != NULL) {
         struct body_part_t* tail = snake->tail;
+        x = tail->x;
+        y = tail->y;
         if(snake->tail == snake->head) {
             snake->head = NULL;
             snake->tail = NULL;
@@ -82,20 +68,24 @@ void remove_body_part(struct snake_t* snake) {
             free(tail);
         }
         snake->size -= 1;
+        return x + 19*y;
     } else {
         fprintf(stderr, "Warning: empty snake\n");
+        return -1;
     }
 }
 
-struct snake* create_snake_first() {
-	struct snake* snake = malloc_snake();
-	for(int i = 0; i < 3; i++) {
-		add_body_part(snake, 8+i, 5); 
-	}
-	return snake;
-
+struct snake_t* create_snake_first() {
+    struct snake_t* snake = malloc_snake();
+    for(unsigned int i = 0; i < 3; ++i) {
+        printf("printos\n");
+        add_body_part(snake, 8+i, 5);
+    }
+    return snake;
 }
 
 void remove_snake(struct snake_t* snake) {
-
+    while(snake->size != 0) {
+        remove_body_part(snake);
+    }
 }
