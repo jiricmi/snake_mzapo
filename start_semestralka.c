@@ -160,8 +160,14 @@ void direction_func(int* x, int* y) {
         case 3:
             *y -= 1;
     }
-    *x = *x%19;
-    *y = *y%10;
+    if(*x == -1) {
+        *x = 18;
+    }
+    if(*y == -1) {
+        *y = 9;
+    }
+    *x = (*x)%19;
+    *y = (*y)%10;
 }
 
 
@@ -169,6 +175,7 @@ void direction_func(int* x, int* y) {
 int main(int argc, char *argv[]) {
     // init
     init();
+    uint32_t knobs = 0;
     struct timespec loop_delay = {.tv_sec = 0, .tv_nsec = 200 * 1000 * 1000};
     struct snake_t* snake = create_snake_first(); 
 	draw_snake(snake);
@@ -176,7 +183,10 @@ int main(int argc, char *argv[]) {
     display_refresh();
     int x = 9;
     int y = 5;
-    while(1) {
+    while((knobs&0x04000000) == 0) {
+        knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
+        direction = ((((knobs>>16)&0xff)) / 4) % 4 ;
+        printf("shift: %d, x: %d y: %d\n", direction, x, y);
         int sum = move_snake(snake, x, y);
         remove_tail(sum);
         draw_snake(snake);
