@@ -102,7 +102,19 @@ void draw_graphics(const unsigned int x, const unsigned int y, const unsigned in
                     draw_pixel(size*x+i, size*y+j, DARK_GREEN);
                     break;
                 case 5:
-                    draw_pixel(size*x+i, size*y+j, CYAN);
+                    draw_pixel(size*x+i, size*y+j, BROWN);
+                    break;
+                case 6:
+                    draw_pixel(size*x+i, size*y+j, LIGHT_BROWN);
+                    break;
+                case 7:
+                    draw_pixel(size*x+i, size*y+j, ULTRA_LIGHT_BROWN);
+                    break;
+                case X:
+                    draw_pixel(size*x+i, size*y+j, BLACK);
+                    break;
+                case Y:
+                    draw_pixel(size*x+i, size*y+j, WHITE);
                     break;
                 default:
                     draw_pixel(size*x+i, size*y+j, GREEN);
