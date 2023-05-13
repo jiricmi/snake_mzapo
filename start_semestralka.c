@@ -1,42 +1,52 @@
 #define _POSIX_C_SOURCE 200112L
+
 #include <stdlib.h>
 #include <stdio.h>
 #include "mzapo_parlcd.h"
 #include "mzapo_phys.h"
 #include "mzapo_regs.h"
 #include "snake.h"
+#include "graphics.h"
 #include <time.h>
 
 // defines
 #define LCD_WIDTH 480
 #define LCD_HEIGTH 320
 
-#define BLACK 0x0000
-#define BLUE 0x001F
-#define RED 0xF800
-#define GREEN 0x07E0
-#define CYAN 0x07FF
-#define MAGENTA 0xF81F
-#define YELLOW 0xFFE0
-#define WHITE 0xFFFF
 #define LCD_CENTER_X 240
 #define LCD_CENTER_Y 160
 #define BLOCK_SIZE 25
 
 unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
-unsigned short board_values[10][19] = {
+unsigned char board_values[10][19] = {
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+        {0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0},
+        {0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0},
+        {0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,3,0,0},
+        {0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
 };
+unsigned char background_board[10][19] = {
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0},
+        {0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0},
+        {0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,3,0,0},
+        {0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+};
+// ID 0: EMPTY
+// ID 1: SNAKE
+// ID 2: APPLE
+// ID 3: GRASS
 
 unsigned int direction = 0; // 0-west 1-south 2-east 3-west
 
@@ -74,6 +84,28 @@ void draw_rect(const unsigned int x, const unsigned int y, const unsigned int si
         }
     }
 }
+void draw_graphics(const unsigned int x, const unsigned int y, const unsigned int size, const unsigned char graphics[25][25]) {
+    for(unsigned int i = 0; i < size; ++i) {
+        for(unsigned int j = 0; j < size; ++j) {
+            switch(graphics[j][i]) {
+                case 1:
+                    draw_pixel(size*x+i, size*y+j, RED);
+                    break;
+                case 2:
+                    draw_pixel(size*x+i, size*y+j, DARK_RED);
+                    break;
+                case 3:
+                    draw_pixel(size*x+i, size*y+j, BROWN);
+                    break;
+                case 4:
+                    draw_pixel(size*x+i, size*y+j, DARK_GREEN);
+                    break;
+                default:
+                    draw_pixel(size*x+i, size*y+j, GREEN);
+            }
+        }
+    }
+}
 
 /* init on start */
 void init() {
@@ -108,11 +140,14 @@ void draw_board() {
                 case 1:
                     draw_rect(x, y, BLOCK_SIZE, MAGENTA);
                     break;
-                case 5:
-                    draw_rect(x, y, BLOCK_SIZE, GREEN);
+                case 2:
+                    draw_graphics(x,y, BLOCK_SIZE, appleGraphics);
+                    break;
+                case 3:
+                    draw_graphics(x,y, BLOCK_SIZE, grassGraphics);
                     break;
                 default:
-                    draw_rect(x, y, BLOCK_SIZE, BLACK);
+                    draw_rect(x, y, BLOCK_SIZE, GREEN);
 
             }
         }
@@ -169,8 +204,6 @@ void direction_func(int* x, int* y) {
     *x = (*x)%19;
     *y = (*y)%10;
 }
-
-
 
 int main(int argc, char *argv[]) {
     // init
