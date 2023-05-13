@@ -21,25 +21,25 @@ unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
 unsigned char board_values[10][19] = {
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0},
-        {0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0},
-        {0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,3,0,0},
-        {0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
 };
 unsigned char background_board[10][19] = {
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0},
         {0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
         {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0},
-        {0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0},
+        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+        {0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
         {0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,3,0,0},
         {0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
 };
@@ -47,8 +47,9 @@ unsigned char background_board[10][19] = {
 // ID 1: SNAKE
 // ID 2: APPLE
 // ID 3: GRASS
+// ID 4: HEAD
 
-unsigned int direction = 0; // 0-west 1-south 2-east 3-west
+unsigned int direction = 0; // 0-west 1-south 2-east 3-north
 
 void background_init() {
     int c = 0;
@@ -100,12 +101,16 @@ void draw_graphics(const unsigned int x, const unsigned int y, const unsigned in
                 case 4:
                     draw_pixel(size*x+i, size*y+j, DARK_GREEN);
                     break;
+                case 5:
+                    draw_pixel(size*x+i, size*y+j, CYAN);
+                    break;
                 default:
                     draw_pixel(size*x+i, size*y+j, GREEN);
             }
         }
     }
 }
+
 
 /* init on start */
 void init() {
@@ -138,7 +143,7 @@ void draw_board() {
         for (int x = 0; x < 19; x++) {
             switch(board_values[y][x]) {
                 case 1:
-                    draw_rect(x, y, BLOCK_SIZE, MAGENTA);
+                    draw_graphics(x,y, BLOCK_SIZE, snakeBody);
                     break;
                 case 2:
                     draw_graphics(x,y, BLOCK_SIZE, appleGraphics);
@@ -146,25 +151,41 @@ void draw_board() {
                 case 3:
                     draw_graphics(x,y, BLOCK_SIZE, grassGraphics);
                     break;
+                case 4:
+                    switch(direction) {
+                        case 0:
+                            draw_graphics(x,y, BLOCK_SIZE, snakeHeadWest);
+                            break;
+                        case 1:
+                            draw_graphics(x,y, BLOCK_SIZE, snakeHeadSouth);
+                            break;
+                        case 2:
+                            draw_graphics(x,y, BLOCK_SIZE, snakeHeadEast);
+                            break;
+                        case 3:
+                            draw_graphics(x,y, BLOCK_SIZE, snakeHeadNorth);
+                            break;
+                    }
+                    break;
                 default:
                     draw_rect(x, y, BLOCK_SIZE, GREEN);
-
             }
         }
     }
 }
 
-short int draw_part(const unsigned int x, const unsigned int y) {
-    if(board_values[y][x] == 0) {
-        board_values[y][x] = 1;
-        return 0;
-    } else {
-        return 1;
-    }
+void draw_part(const unsigned int x, const unsigned int y) {
+    board_values[y][x] = 1;
+}
+
+void draw_head(const unsigned int x, const unsigned int y) {
+    board_values[y][x] = 4;
 }
 
 void draw_snake(struct snake_t* snake) {
     struct body_part_t* part = snake->head;
+    draw_head(part->x, part->y);
+    part = part->next;
     while(part != NULL){
         draw_part(part->x, part->y);
         part = part->next;
@@ -205,13 +226,23 @@ void direction_func(int* x, int* y) {
     *y = (*y)%10;
 }
 
+void paste_graphics() {
+    for (int y = 0; y < 10; y++) {
+        for (int x = 0; x < 19; x++) {
+            if (board_values[y][x] == 0) {
+                board_values[y][x] = background_board[y][x];
+            }
+        }
+    }
+}
+
 int main(int argc, char *argv[]) {
     // init
     init();
     uint32_t knobs = 0;
     struct timespec loop_delay = {.tv_sec = 0, .tv_nsec = 200 * 1000 * 1000};
-    struct snake_t* snake = create_snake_first(); 
-	draw_snake(snake);
+    struct snake_t* snake = create_snake_first();
+    draw_snake(snake);
     draw_board();
     display_refresh();
     int x = 9;
@@ -222,6 +253,7 @@ int main(int argc, char *argv[]) {
         printf("shift: %d, x: %d y: %d\n", direction, x, y);
         int sum = move_snake(snake, x, y);
         remove_tail(sum);
+        paste_graphics();
         draw_snake(snake);
         draw_board();
         display_refresh();
