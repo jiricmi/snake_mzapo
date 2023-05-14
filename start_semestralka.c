@@ -27,10 +27,10 @@ void draw_pixel(int x, int y, const unsigned short int color) {
     }
 }
 
-void draw_rect(const unsigned int x, const unsigned int y, const unsigned int size,const unsigned short int color) {
-    for(unsigned int i = 0; i < size; ++i) {
-        for(unsigned int j = 0; j < size; ++j) {
-            draw_pixel(size*x+i, size*y+j, color);
+void draw_rect(const unsigned int x, const unsigned int y, const unsigned int size_x, const unsigned int size_y, const unsigned short int color) {
+    for(unsigned int i = 0; i < size_x; ++i) {
+        for(unsigned int j = 0; j < size_y; ++j) {
+            draw_pixel(size_x*x+i, size_y*y+j, color);
         }
     }
 }
@@ -130,7 +130,7 @@ void draw_board() {
                     draw_graphics(x,y, BLOCK_SIZE, holeGraphics);
                     break;
                 default:
-                    draw_rect(x, y, BLOCK_SIZE, GREEN);
+                    draw_rect(x, y, BLOCK_SIZE, BLOCK_SIZE, GREEN);
             }
         }
     }
@@ -284,6 +284,10 @@ void write_direction_to_led() {
     }
 }
 
+void setLEDtoColor(unsigned int color) {
+    *(volatile uint32_t*)(mem_base + SPILED_REG_LED_RGB1_o) = color;
+    *(volatile uint32_t*)(mem_base + SPILED_REG_LED_RGB2_o) = color;
+}
 
 // int bude slouzit pro ukonceni hry
 unsigned short int check_snake(struct player* player) {
@@ -294,6 +298,7 @@ unsigned short int check_snake(struct player* player) {
     if(board_values[y][x] == 2) {
         add_score(player);
         add_body_part(player->snake, x, y);
+        setLEDtoColor(0x00FF0000);
     } else if (board_values[y][x] == 1 || board_values[y][x] == 5) {
         return 1;
     }
@@ -302,6 +307,12 @@ unsigned short int check_snake(struct player* player) {
         remove_tail(sum);
     }
     return 0;
+}
+
+void end_game() {
+    draw_rect(0,0, LCD_WIDTH, LCD_HEIGHT, BLACK);
+    draw_sign(39, 144, 402, 32, gameOverSign);
+    display_refresh();
 }
 
 int main(int argc, char *argv[]) {
@@ -320,6 +331,7 @@ int main(int argc, char *argv[]) {
         knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
         direction = ((((knobs>>player->knob_offset)&0xff)) / 4) % 4 ;
         write_direction_to_led();
+        setLEDtoColor(0x00000000);
         printf("score %ld, shift: %d, x: %d y: %d\n",player->score, direction, x, y);
         unsigned short int end = check_snake(player);
         if(end == 1) {
@@ -333,6 +345,7 @@ int main(int argc, char *argv[]) {
         clock_nanosleep(CLOCK_MONOTONIC, 0, &loop_delay, NULL);
     }
     printf("KONEC HRY\n");
+    end_game();
 
     //end of main
     //end_main();
