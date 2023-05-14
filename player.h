@@ -10,11 +10,13 @@ struct player {
     struct snake_t* snake;
     long int score;
     short int knob_offset;
+    unsigned int prev_knob;
 };
 
-struct player* create_player(const unsigned char number);
+struct player* create_player(const unsigned char number, const unsigned int knobs);
 void add_score(struct player* player);
 void add_bonus(struct player* player);
+void check_direction(struct player* player ,const unsigned int knobs);
 
 #endif //APO_PROJECT_PLAYER_H
 

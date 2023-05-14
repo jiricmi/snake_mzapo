@@ -19,7 +19,6 @@
 
 unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
-unsigned int direction = 0; // 0-west 1-south 2-east 3-north
 
 void draw_pixel(int x, int y, const unsigned short int color) {
     if (x>=0 && x<480 && y>=0 && y<320) {
@@ -148,6 +147,7 @@ void paste_graphics() {
 
 void draw_snake(struct snake_t* snake) {
     struct body_part_t* part = snake->head;
+    unsigned int direction = snake->direction;
     board_values[part->y][part->x] = 1;
     switch(direction) {
         case 0:
@@ -243,7 +243,7 @@ void remove_tail(int sum) {
     }
 }
 
-void direction_func(int* x, int* y) {
+void direction_func(int* x, int* y, unsigned int direction) {
     switch(direction) {
         case 0:
             *x += 1;
@@ -267,7 +267,7 @@ void direction_func(int* x, int* y) {
     *y = (*y)%10;
 }
 
-void write_direction_to_led() {
+void write_direction_to_led(unsigned int direction) {
     switch (direction) {
         case 0:
             *(volatile uint32_t*)(mem_base + SPILED_REG_LED_LINE_o) = 0xFF000000;
@@ -294,7 +294,7 @@ unsigned short int check_snake(struct player* player) {
     struct body_part_t* part = player->snake->head;
     int x = part->x;
     int y = part->y;
-    direction_func(&x, &y);
+    direction_func(&x, &y, player->snake->direction);
     if(board_values[y][x] == 2) {
         add_score(player);
         add_body_part(player->snake, x, y);
@@ -318,30 +318,28 @@ void end_game() {
 int main(int argc, char *argv[]) {
     // init
     init();
-    uint32_t knobs = 0;
+    uint32_t knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
     struct timespec loop_delay = {.tv_sec = 0, .tv_nsec = 200 * 1000 * 1000};
-    struct player* player = create_player(0);
+    struct player* player = create_player(0, knobs);
 	draw_snake(player->snake);
     draw_board();
     draw_sign(15, 268, 194, 32, scoreSign);
     display_refresh();
-    int x = 9;
-    int y = 5;
     while((knobs&0x04000000) == 0) {
         knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
-        direction = ((((knobs>>player->knob_offset)&0xff)) / 4) % 4 ;
-        write_direction_to_led();
+        check_direction(player, knobs);
         setLEDtoColor(0x00000000);
-        printf("score %ld, shift: %d, x: %d y: %d\n",player->score, direction, x, y);
-        unsigned short int end = check_snake(player);
-        if(end == 1) {
-            break;
-        }
+        write_direction_to_led(player->snake->direction);
+        setLEDtoColor(0x00000000);
+        printf("score %ld, shift: %d\n",player->score, player->snake->direction);
+         unsigned short int end = check_snake(player);
+         if(end == 1) {
+             break;
+         }
         paste_graphics();
         draw_snake(player->snake);
         draw_board();
         display_refresh();
-        direction_func(&x, &y);
         clock_nanosleep(CLOCK_MONOTONIC, 0, &loop_delay, NULL);
     }
     printf("KONEC HRY\n");

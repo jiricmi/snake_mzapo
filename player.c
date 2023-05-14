@@ -16,7 +16,7 @@ struct player* malloc_player() {
 }
 
 
-struct player* create_player(const unsigned char number) {
+struct player* create_player(const unsigned char number, const unsigned int knobs) {
     if(number >= 2) {
         fprintf(stderr, "Player: parameter out of border\n");
         exit(1);
@@ -25,6 +25,7 @@ struct player* create_player(const unsigned char number) {
     player->snake = (number == 0) ? create_snake(0xF81F) : create_snake(0xFFE0);
     player->score = 0;
     player->knob_offset = (number == 0) ? 16 : 8;
+    player->prev_knob = (knobs>>player->knob_offset)&0xff;
     return player;
 }
 
@@ -39,5 +40,34 @@ void add_bonus(struct player* player) {
 void remove_player(struct player* player) {
     remove_snake(player->snake);
     free(player);
+}
+
+int normalize_direction(int direction) {
+    if(direction < 0) {
+        return 3;
+    } else {
+        return direction % 4;
+    }
+}
+
+void check_direction(struct player* player ,const unsigned int knobs) {
+    unsigned int my_knob = (knobs>>player->knob_offset)&0xff;
+    if(my_knob - player->prev_knob < 4) {
+        my_knob = (knobs>>player->knob_offset)&0xff;
+    }
+    int new_dir = player->snake->direction;
+    if(player->prev_knob <= 255 && player->prev_knob >= 230
+    && my_knob >= 0 && my_knob <= 25) {
+        new_dir += 1;
+    } else if(player->prev_knob >= 0 && player->prev_knob <= 25
+    && my_knob <= 255 && my_knob >= 230) {
+        new_dir -= 1;
+    } else if ((int)(my_knob - player->prev_knob) >= 3) {
+        new_dir += 1;
+    } else if((int)(player->prev_knob - my_knob) >= 3) {
+        new_dir -= 1;
+    }
+    player->snake->direction = normalize_direction(new_dir);
+    player->prev_knob = (unsigned int)my_knob;
 }
 

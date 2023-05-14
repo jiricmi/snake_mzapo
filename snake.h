@@ -13,6 +13,7 @@ struct body_part_t {
 struct snake_t{
     unsigned short int color;
     size_t size;
+    unsigned short int direction;
     struct body_part_t* head;
     struct body_part_t* tail;
 };

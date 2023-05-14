@@ -24,6 +24,7 @@ struct snake_t* malloc_snake() {
     snake->head = NULL;
     snake->color = 0;
     snake->size = 0;
+    snake->direction = 0;
 
     return snake;
 }
@@ -34,7 +35,6 @@ int move_snake(struct snake_t* snake, const unsigned int x, const unsigned int y
 }
 
 void add_body_part(struct snake_t* snake, const unsigned int x, const unsigned int y) {
-    printf("Adding body\n");
     struct body_part_t* new_head = malloc_body();
     new_head->x = x;
     new_head->y = y;
