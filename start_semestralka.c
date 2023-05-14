@@ -7,70 +7,20 @@
 #include "mzapo_regs.h"
 #include "snake.h"
 #include "graphics.h"
+#include "signs.h"
+#include "board.h"
 #include <time.h>
 
 // defines
 #define LCD_WIDTH 480
-#define LCD_HEIGTH 320
-
+#define LCD_HEIGHT 320
 #define LCD_CENTER_X 240
 #define LCD_CENTER_Y 160
 #define BLOCK_SIZE 25
 
 unsigned short int *display_buffer;
 unsigned char *parlcd_mem_base, *mem_base;
-unsigned char board_values[10][19] = {
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
-};
-unsigned char background_board[10][19] = {
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-        {0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,3,0,0},
-        {0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
-};
-// ID 0: EMPTY
-// ID 1: SNAKE
-// ID 2: APPLE
-// ID 3: GRASS
-// ID 4: HEAD
-
 unsigned int direction = 0; // 0-west 1-south 2-east 3-north
-
-void background_init() {
-    int c = 0;
-    int ptr = 0;
-    for (int i = 0; i < 320 ; i++) {
-        for (int j = 0; j < 480 ; j++) {
-            c = 0;
-            display_buffer[ptr]=c;
-            ptr++;
-        }
-    }
-}
-
-void display_refresh() {
-    parlcd_write_cmd(parlcd_mem_base, 0x2c);
-    for(unsigned int y = 0; y < LCD_HEIGTH; ++y) {
-        for(unsigned int x=0; x < LCD_WIDTH; ++x) {
-            parlcd_write_data(parlcd_mem_base, display_buffer[x+y*LCD_WIDTH]);
-        }
-    }
-}
 
 void draw_pixel(int x, int y, const unsigned short int color) {
     if (x>=0 && x<480 && y>=0 && y<320) {
@@ -85,6 +35,7 @@ void draw_rect(const unsigned int x, const unsigned int y, const unsigned int si
         }
     }
 }
+
 void draw_graphics(const unsigned int x, const unsigned int y, const unsigned int size, const unsigned char graphics[25][25]) {
     for(unsigned int i = 0; i < size; ++i) {
         for(unsigned int j = 0; j < size; ++j) {
@@ -102,7 +53,7 @@ void draw_graphics(const unsigned int x, const unsigned int y, const unsigned in
                     draw_pixel(size*x+i, size*y+j, DARK_GREEN);
                     break;
                 case 5:
-                    draw_pixel(size*x+i, size*y+j, BROWN);
+                    draw_pixel(size*x+i, size*y+j, DARK_BROWN);
                     break;
                 case 6:
                     draw_pixel(size*x+i, size*y+j, LIGHT_BROWN);
@@ -123,11 +74,143 @@ void draw_graphics(const unsigned int x, const unsigned int y, const unsigned in
     }
 }
 
+void draw_sign(const unsigned int x, const unsigned int y, const unsigned int width, const unsigned int height, const unsigned char sign[height][width]) {
+    for(unsigned int i = 0; i < width; ++i) {
+        for(unsigned int j = 0; j < height; ++j) {
+            switch(sign[j][i]) {
+                case 1:
+                    draw_pixel(x+i, y+j, RED);
+                    break;
+                case 2:
+                    draw_pixel(x+i, y+j, DARK_RED);
+                    break;
+                case 3:
+                    draw_pixel(x+i, y+j, BROWN);
+                    break;
+                case 4:
+                    draw_pixel(x+i, y+j, DARK_GREEN);
+                    break;
+                case 5:
+                    draw_pixel(x+i, y+j, DARK_BROWN);
+                    break;
+                case 6:
+                    draw_pixel(x+i, y+j, LIGHT_BROWN);
+                    break;
+                case 7:
+                    draw_pixel(x+i, y+j, ULTRA_LIGHT_BROWN);
+                    break;
+                case X:
+                    draw_pixel(x+i, y+j, BLACK);
+                    break;
+                case Y:
+                    draw_pixel(x+i, y+j, WHITE);
+                    break;
+                default:
+                    draw_pixel(x+i, y+j, BLACK);
+            }
+        }
+    }
+}
+
+void draw_board() {
+    for (int y = 0; y < 10; y++) {
+        for (int x = 0; x < 19; x++) {
+            switch(board_values[y][x]) {
+                case 1:
+                    break;
+                case 2:
+                    draw_graphics(x,y, BLOCK_SIZE, appleGraphics);
+                    break;
+                case 3:
+                    draw_graphics(x,y, BLOCK_SIZE, tallGrassGraphics);
+                    break;
+                case 4:
+                    draw_graphics(x,y, BLOCK_SIZE, shortGrassGraphics);
+                    break;
+                case 5:
+                    draw_graphics(x,y, BLOCK_SIZE, holeGraphics);
+                    break;
+                default:
+                    draw_rect(x, y, BLOCK_SIZE, GREEN);
+            }
+        }
+    }
+}
+
+void paste_graphics() {
+    for (int y = 0; y < 10; y++) {
+        for (int x = 0; x < 19; x++) {
+            if (board_values[y][x] == 0) {
+                board_values[y][x] = background_board[y][x];
+            }
+        }
+    }
+}
+
+void draw_snake(struct snake_t* snake) {
+    struct body_part_t* part = snake->head;
+    board_values[part->y][part->x] = 1;
+    switch(direction) {
+        case 0:
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadWest);
+            break;
+        case 1:
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadSouth);
+            break;
+        case 2:
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadEast);
+            break;
+        case 3:
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadNorth);
+            break;
+    }
+    part = part->next;
+    while(part != NULL){
+        board_values[part->y][part->x] = 1;
+        if (part->next == NULL) {
+            if (part->previous->x > part->x) {
+                draw_graphics(part->x,part->y, BLOCK_SIZE, snakeTailEast);
+            } else if (part->previous->x < part->x) {
+                draw_graphics(part->x,part->y, BLOCK_SIZE, snakeTailWest);
+            } else if (part->previous->y > part->y) {
+                draw_graphics(part->x,part->y, BLOCK_SIZE, snakeTailSouth);
+            } else if (part->previous->y < part->y) {
+                draw_graphics(part->x,part->y, BLOCK_SIZE, snakeTailNorth);
+            }
+        } else {
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeBody);
+        }
+        part = part->next;
+    }
+}
+
+void background_init() {
+    int ptr = 0;
+    for (int i = 0; i < 320 ; i++) {
+        for (int j = 0; j < 480 ; j++) {
+            if (i < 250) {
+                display_buffer[ptr]=GREEN;
+            } else {
+                display_buffer[ptr]=BLACK;
+            }
+            ptr++;
+        }
+    }
+}
+
+void display_refresh() {
+    parlcd_write_cmd(parlcd_mem_base, 0x2c);
+    for(unsigned int y = 0; y < LCD_HEIGHT; ++y) {
+        for(unsigned int x=0; x < LCD_WIDTH; ++x) {
+            parlcd_write_data(parlcd_mem_base, display_buffer[x+y*LCD_WIDTH]);
+        }
+    }
+}
 
 /* init on start */
 void init() {
     // init display
-    display_buffer = (unsigned short int *)malloc(LCD_HEIGTH * LCD_WIDTH * 2);
+    display_buffer = (unsigned short int *)malloc(LCD_HEIGHT * LCD_WIDTH * 2);
     parlcd_mem_base = map_phys_address(PARLCD_REG_BASE_PHYS, PARLCD_REG_SIZE, 0);
     if (parlcd_mem_base == NULL) {
         fprintf(stderr, "Cannot map phys lcd\n");
@@ -149,59 +232,6 @@ void init() {
 void end_main() {
     free(display_buffer);
     exit(0);
-}
-void draw_board() {
-    for (int y = 0; y < 10; y++) {
-        for (int x = 0; x < 19; x++) {
-            switch(board_values[y][x]) {
-                case 1:
-                    draw_graphics(x,y, BLOCK_SIZE, snakeBody);
-                    break;
-                case 2:
-                    draw_graphics(x,y, BLOCK_SIZE, appleGraphics);
-                    break;
-                case 3:
-                    draw_graphics(x,y, BLOCK_SIZE, grassGraphics);
-                    break;
-                case 4:
-                    switch(direction) {
-                        case 0:
-                            draw_graphics(x,y, BLOCK_SIZE, snakeHeadWest);
-                            break;
-                        case 1:
-                            draw_graphics(x,y, BLOCK_SIZE, snakeHeadSouth);
-                            break;
-                        case 2:
-                            draw_graphics(x,y, BLOCK_SIZE, snakeHeadEast);
-                            break;
-                        case 3:
-                            draw_graphics(x,y, BLOCK_SIZE, snakeHeadNorth);
-                            break;
-                    }
-                    break;
-                default:
-                    draw_rect(x, y, BLOCK_SIZE, GREEN);
-            }
-        }
-    }
-}
-
-void draw_part(const unsigned int x, const unsigned int y) {
-    board_values[y][x] = 1;
-}
-
-void draw_head(const unsigned int x, const unsigned int y) {
-    board_values[y][x] = 4;
-}
-
-void draw_snake(struct snake_t* snake) {
-    struct body_part_t* part = snake->head;
-    draw_head(part->x, part->y);
-    part = part->next;
-    while(part != NULL){
-        draw_part(part->x, part->y);
-        part = part->next;
-    }
 }
 
 void remove_tail(int sum) {
@@ -238,24 +268,15 @@ void direction_func(int* x, int* y) {
     *y = (*y)%10;
 }
 
-void paste_graphics() {
-    for (int y = 0; y < 10; y++) {
-        for (int x = 0; x < 19; x++) {
-            if (board_values[y][x] == 0) {
-                board_values[y][x] = background_board[y][x];
-            }
-        }
-    }
-}
-
 int main(int argc, char *argv[]) {
     // init
     init();
     uint32_t knobs = 0;
-    struct timespec loop_delay = {.tv_sec = 0, .tv_nsec = 200 * 1000 * 1000};
+    struct timespec loop_delay = {.tv_sec = 0, .tv_nsec = 250 * 1000 * 1000};
     struct snake_t* snake = create_snake_first();
     draw_snake(snake);
     draw_board();
+    draw_sign(15, 268, 194, 32, scoreSign);
     display_refresh();
     int x = 9;
     int y = 5;

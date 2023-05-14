@@ -77,7 +77,7 @@ int remove_body_part(struct snake_t* snake) {
 
 struct snake_t* create_snake_first() {
     struct snake_t* snake = malloc_snake();
-    for(unsigned int i = 0; i < 3; ++i) {
+    for(unsigned int i = 0; i < 5; ++i) {
         printf("printos\n");
         add_body_part(snake, 8+i, 5);
     }
