@@ -22,7 +22,7 @@ struct snake_t* malloc_snake() {
     }
     snake->tail = NULL;
     snake->head = NULL;
-    snake->color = 0xF81F;
+    snake->color = 0;
     snake->size = 0;
 
     return snake;
@@ -75,9 +75,10 @@ int remove_body_part(struct snake_t* snake) {
     }
 }
 
-struct snake_t* create_snake_first() {
+struct snake_t* create_snake(const unsigned short int color) {
     struct snake_t* snake = malloc_snake();
-    for(unsigned int i = 0; i < 5; ++i) {
+    snake->color = color;
+    for(unsigned int i = 0; i < 3; ++i) {
         printf("printos\n");
         add_body_part(snake, 8+i, 5);
     }
