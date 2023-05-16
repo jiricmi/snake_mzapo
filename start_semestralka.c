@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "mzapo_parlcd.h"
 #include "mzapo_phys.h"
 #include "mzapo_regs.h"
@@ -30,9 +31,33 @@ void draw_pixel(int x, int y, const unsigned short int color) {
 ////////////////////////////////
 #include "font_types.h"
 
-font_descriptor_t *fdes;
-int scale=4;
+font_descriptor_t *fdes = &font_winFreeSystem14x16;
 
+unsigned int hsv2rgb_lcd(int hue, int saturation, int value) {
+  hue = (hue%360);    
+  float f = ((hue%60)/60.0);
+  int p = (value*(255-saturation))/255;
+  int q = (value*(255-(saturation*f)))/255;
+  int t = (value*(255-(saturation*(1.0-f))))/255;
+  unsigned int r,g,b;
+  if (hue < 60){
+    r = value; g = t; b = p;
+  } else if (hue < 120) {
+    r = q; g = value; b = p;
+  } else if (hue < 180) {
+    r = p; g = value; b = t;
+  } else if (hue < 240) {
+    r = p; g = q; b = value;
+  } else if (hue < 300) {
+    r = t; g = p; b = value;
+  } else {
+    r = value; g = p; b = q;
+  }
+  r>>=3;
+  g>>=2;
+  b>>=3;
+  return (((r&0x1f)<<11)|((g&0x3f)<<5)|(b&0x1f));
+}
 
 int char_width(int ch) {
     int width;
@@ -44,7 +69,7 @@ int char_width(int ch) {
     return width;
 }
 
-void draw_pixel_big(int x, int y, unsigned short color) {
+void draw_pixel_big(int x, int y, unsigned int scale, unsigned short color) {
     int i,j;
     for (i=0; i<scale; i++) {
         for (j=0; j<scale; j++) {
@@ -53,8 +78,7 @@ void draw_pixel_big(int x, int y, unsigned short color) {
     }
 }
 
-
-void draw_char(int x, int y, char ch, unsigned short color) {
+void draw_char(int x, int y, char ch, unsigned int scale, unsigned short color) {
     int w = char_width(ch);
     const font_bits_t *ptr;
     if ((ch >= fdes->firstchar) && (ch-fdes->firstchar < fdes->size)) {
@@ -69,7 +93,7 @@ void draw_char(int x, int y, char ch, unsigned short color) {
             font_bits_t val = *ptr;
             for (j=0; j<w; j++) {
                 if ((val&0x8000)!=0) {
-                    draw_pixel_big(x+scale*j, y+scale*i, color);
+                    draw_pixel_big(x+scale*j, y+scale*i, scale, color);
                 }
                 val<<=1;
             }
@@ -78,10 +102,19 @@ void draw_char(int x, int y, char ch, unsigned short color) {
     }
 }
 
+void draw_string(int x, int y, char *text, unsigned int size, unsigned int scale, unsigned short color) {
+    int isFirst = 0;
+    for (int i = 0; i < size; i++) {
+        if (isFirst != 0) {
+            draw_char(x + char_width(text[i - 1]) * scale * i, y, text[i], scale, color);
+        } else {
+            draw_char(x, y, text[i], scale, color);
+            isFirst = 1;
+        }
+    }
+}
+
 ////////////////////////////////
-
-
-
 
 void draw_rect(const unsigned int x, const unsigned int y, const unsigned int size_x, const unsigned int size_y, const unsigned short int color) {
     for(unsigned int i = 0; i < size_x; ++i) {
@@ -370,6 +403,18 @@ unsigned short int check_snake(struct player* player) {
     return 0;
 }
 
+void draw_score(int score) {
+    for(unsigned int i = 0; i < 480; ++i) {
+        for(unsigned int j = 250; j < 320; ++j) {
+            draw_pixel(i, j, BLACK);
+        }
+    }
+    char buffer[20];
+    snprintf(buffer, 20, "%d", score);
+    draw_string(0, 290, "SCORE", 5, 2, 0xffff);
+    draw_string(125, 265, buffer, strlen(buffer), 4, 0xffff);
+}
+
 void end_game() {
     draw_rect(0,0, LCD_WIDTH, LCD_HEIGHT, BLACK);
     draw_sign(39, 144, 402, 32, gameOverSign);
@@ -384,7 +429,7 @@ int main(int argc, char *argv[]) {
     struct player* player = create_player(0, knobs);
 	draw_snake(player->snake);
     draw_board();
-    draw_sign(15, 268, 194, 32, scoreSign);
+    draw_score(player->score);
     display_refresh();
     while((knobs&0x04000000) == 0) {
         knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
@@ -393,6 +438,7 @@ int main(int argc, char *argv[]) {
         write_direction_to_led(player->snake->direction);
         setLEDtoColor(0x00000000);
         printf("score %ld, shift: %d\n",player->score, player->snake->direction);
+        
          unsigned short int end = check_snake(player);
          if(end == 1) {
              break;
@@ -400,6 +446,7 @@ int main(int argc, char *argv[]) {
         paste_graphics();
         draw_snake(player->snake);
         draw_board();
+        draw_score(player->score);
         display_refresh();
         clock_nanosleep(CLOCK_MONOTONIC, 0, &loop_delay, NULL);
     }

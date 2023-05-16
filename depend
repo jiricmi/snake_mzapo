@@ -28,7 +28,8 @@ start_semestralka.o: start_semestralka.c \
  /usr/arm-linux-gnueabihf/include/bits/types/FILE.h \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_FILE.h \
  /usr/arm-linux-gnueabihf/include/bits/stdio_lim.h \
- /usr/arm-linux-gnueabihf/include/bits/stdio.h mzapo_parlcd.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdio.h \
+ /usr/arm-linux-gnueabihf/include/string.h mzapo_parlcd.h \
  /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdint.h \
  /usr/arm-linux-gnueabihf/include/stdint.h \
  /usr/arm-linux-gnueabihf/include/bits/wchar.h \
@@ -52,7 +53,7 @@ start_semestralka.o: start_semestralka.c \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_tm.h \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_timespec.h \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_itimerspec.h player.h \
- food.h
+ food.h font_types.h
 mzapo_phys.o: mzapo_phys.c /usr/arm-linux-gnueabihf/include/stdc-predef.h \
  /usr/arm-linux-gnueabihf/include/sys/types.h \
  /usr/arm-linux-gnueabihf/include/features.h \
