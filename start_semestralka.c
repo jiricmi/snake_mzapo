@@ -11,6 +11,7 @@
 #include "board.h"
 #include <time.h>
 #include "player.h"
+#include "food.h"
 
 // defines
 #define LCD_WIDTH 480
@@ -299,6 +300,7 @@ unsigned short int check_snake(struct player* player) {
         add_score(player);
         add_body_part(player->snake, x, y);
         setLEDtoColor(0x00FF0000);
+        create_food();
     } else if (board_values[y][x] == 1 || board_values[y][x] == 5) {
         return 1;
     }
