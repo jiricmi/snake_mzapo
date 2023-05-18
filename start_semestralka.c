@@ -31,33 +31,7 @@ void draw_pixel(int x, int y, const unsigned short int color) {
 ////////////////////////////////
 #include "font_types.h"
 
-font_descriptor_t *fdes = &font_winFreeSystem14x16;
-
-unsigned int hsv2rgb_lcd(int hue, int saturation, int value) {
-  hue = (hue%360);    
-  float f = ((hue%60)/60.0);
-  int p = (value*(255-saturation))/255;
-  int q = (value*(255-(saturation*f)))/255;
-  int t = (value*(255-(saturation*(1.0-f))))/255;
-  unsigned int r,g,b;
-  if (hue < 60){
-    r = value; g = t; b = p;
-  } else if (hue < 120) {
-    r = q; g = value; b = p;
-  } else if (hue < 180) {
-    r = p; g = value; b = t;
-  } else if (hue < 240) {
-    r = p; g = q; b = value;
-  } else if (hue < 300) {
-    r = t; g = p; b = value;
-  } else {
-    r = value; g = p; b = q;
-  }
-  r>>=3;
-  g>>=2;
-  b>>=3;
-  return (((r&0x1f)<<11)|((g&0x3f)<<5)|(b&0x1f));
-}
+font_descriptor_t *fdes = &font_rom8x16;
 
 int char_width(int ch) {
     int width;
@@ -102,11 +76,21 @@ void draw_char(int x, int y, char ch, unsigned int scale, unsigned short color) 
     }
 }
 
-void draw_string(int x, int y, char *text, unsigned int size, unsigned int scale, unsigned short color) {
+void draw_string(int x, int y, char *text, unsigned int size, unsigned int scale, unsigned short color, unsigned short background_color) {
+    int width_sum = 0;
+    for (int i = 0; i < size; i++) {
+        width_sum += char_width(text[i - 1]) * scale;
+    }
+    for(unsigned int i = x - 10; i < (x + width_sum + 7); ++i) {
+        for(unsigned int j = y - 3; j < (y + 16 * scale); ++j) {
+            draw_pixel(i, j, background_color);
+        }
+    }
+
     int isFirst = 0;
     for (int i = 0; i < size; i++) {
         if (isFirst != 0) {
-            draw_char(x + char_width(text[i - 1]) * scale * i, y, text[i], scale, color);
+            draw_char(x + (char_width(text[i - 1]) * scale * i), y, text[i], scale, color);
         } else {
             draw_char(x, y, text[i], scale, color);
             isFirst = 1;
@@ -225,16 +209,6 @@ void draw_board() {
     }
 }
 
-void paste_graphics() {
-    for (int y = 0; y < 10; y++) {
-        for (int x = 0; x < 19; x++) {
-            if (board_values[y][x] == 0) {
-                board_values[y][x] = background_board[y][x];
-            }
-        }
-    }
-}
-
 void draw_snake(struct snake_t* snake) {
     struct body_part_t* part = snake->head;
     unsigned int direction = snake->direction;
@@ -273,12 +247,16 @@ void draw_snake(struct snake_t* snake) {
     }
 }
 
-void background_init() {
+void background_init(int game_background) {
     int ptr = 0;
     for (int i = 0; i < 320 ; i++) {
         for (int j = 0; j < 480 ; j++) {
-            if (i < 250) {
-                display_buffer[ptr]=GREEN;
+            if (game_background == 1) {
+                if (i < 250) {
+                    display_buffer[ptr]=GREEN;
+                } else {
+                    display_buffer[ptr]=BLACK;
+                }
             } else {
                 display_buffer[ptr]=BLACK;
             }
@@ -312,7 +290,6 @@ void init() {
         exit(1);
     }
     parlcd_hx8357_init(parlcd_mem_base);
-    background_init();
     display_refresh();
 }
 
@@ -411,13 +388,36 @@ void draw_score(int score) {
     }
     char buffer[20];
     snprintf(buffer, 20, "%d", score);
-    draw_string(0, 290, "SCORE", 5, 2, 0xffff);
-    draw_string(125, 265, buffer, strlen(buffer), 4, 0xffff);
+    draw_string(0, 290, "SCORE", 5, 2, WHITE, 0);
+    draw_string(125, 265, buffer, strlen(buffer), 4, WHITE, 0);
 }
 
 void end_game() {
     draw_rect(0,0, LCD_WIDTH, LCD_HEIGHT, BLACK);
     draw_sign(39, 144, 402, 32, gameOverSign);
+    display_refresh();
+}
+
+void main_menu(int active_menu_item) {
+    draw_sign(121, 50, 238, 32, snakeSign);
+    switch (active_menu_item) {
+        case 0:
+            draw_string(171, 100, "GAMEMODE", 8, 2, BLACK, WHITE);
+            draw_string(171, 150, "MAP", 3, 2, WHITE, BLACK);
+            draw_string(171, 200, "PLAY", 4, 2, WHITE, BLACK);
+            break;
+        case 1:
+            draw_string(171, 100, "GAMEMODE", 8, 2, WHITE, BLACK);
+            draw_string(171, 150, "MAP", 3, 2, BLACK, WHITE);
+            draw_string(171, 200, "PLAY", 4, 2, WHITE, BLACK);
+            break;
+        case 2:
+            draw_string(171, 100, "GAMEMODE", 8, 2, WHITE, BLACK);
+            draw_string(171, 150, "MAP", 3, 2, WHITE, BLACK);
+            draw_string(171, 200, "PLAY", 4, 2, BLACK, WHITE);
+            break;
+    }
+
     display_refresh();
 }
 
@@ -427,10 +427,21 @@ int main(int argc, char *argv[]) {
     uint32_t knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
     struct timespec loop_delay = {.tv_sec = 0, .tv_nsec = 200 * 1000 * 1000};
     struct player* player = create_player(0, knobs);
-	draw_snake(player->snake);
+    background_init(0);
+    int active_menu_item = 0;
+
+    while(((knobs&0x04000000) == 0)) {
+        knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
+        main_menu(active_menu_item);
+    }
+
+    clock_nanosleep(CLOCK_MONOTONIC, 0, &loop_delay, NULL);
+    knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
+    background_init(1);
+    draw_snake(player->snake);
     draw_board();
     draw_score(player->score);
-    display_refresh();
+
     while((knobs&0x04000000) == 0) {
         knobs = *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
         check_direction(player, knobs);

@@ -28,3 +28,13 @@ unsigned char background_board[BOARD_HEIGHT][BOARD_WIDTH] = {
         {0,0,4,0,0,3,0,0,4,0,0,0,0,0,0,0,3,0,0},
         {0,0,0,0,3,0,0,0,0,0,4,0,0,0,0,0,0,4,0}
 };
+
+void paste_graphics() {
+    for (int y = 0; y < 10; y++) {
+        for (int x = 0; x < 19; x++) {
+            if (board_values[y][x] == 0) {
+                board_values[y][x] = background_board[y][x];
+            }
+        }
+    }
+}
