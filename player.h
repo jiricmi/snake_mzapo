@@ -17,6 +17,7 @@ struct player* create_player(const unsigned char number, const unsigned int knob
 void add_score(struct player* player);
 void add_bonus(struct player* player);
 void check_direction(struct player* player ,const unsigned int knobs);
-
+unsigned short int check_snake(struct player* player);
+void remove_tail(int sum);
 #endif //APO_PROJECT_PLAYER_H
 

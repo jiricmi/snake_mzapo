@@ -53,7 +53,8 @@ start_semestralka.o: start_semestralka.c \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_tm.h \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_timespec.h \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_itimerspec.h player.h \
- food.h font_types.h
+ food.h draw_module.h periferial_module.h draw_tools.h window_module.h \
+ settings.h
 mzapo_phys.o: mzapo_phys.c /usr/arm-linux-gnueabihf/include/stdc-predef.h \
  /usr/arm-linux-gnueabihf/include/sys/types.h \
  /usr/arm-linux-gnueabihf/include/features.h \
@@ -296,9 +297,14 @@ player.o: player.c /usr/arm-linux-gnueabihf/include/stdc-predef.h \
  /usr/arm-linux-gnueabihf/include/bits/types/FILE.h \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_FILE.h \
  /usr/arm-linux-gnueabihf/include/bits/stdio_lim.h \
- /usr/arm-linux-gnueabihf/include/bits/stdio.h
+ /usr/arm-linux-gnueabihf/include/bits/stdio.h board.h food.h \
+ periferial_module.h mzapo_parlcd.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/bits/wchar.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-uintn.h
 food.o: food.c /usr/arm-linux-gnueabihf/include/stdc-predef.h food.h \
- board.h /usr/arm-linux-gnueabihf/include/stdlib.h \
+ board.h snake.h /usr/arm-linux-gnueabihf/include/stdlib.h \
  /usr/arm-linux-gnueabihf/include/bits/libc-header-start.h \
  /usr/arm-linux-gnueabihf/include/features.h \
  /usr/arm-linux-gnueabihf/include/features-time64.h \
@@ -358,7 +364,117 @@ food.o: food.c /usr/arm-linux-gnueabihf/include/stdc-predef.h food.h \
  /usr/arm-linux-gnueabihf/include/bits/types/struct_itimerspec.h \
  /usr/arm-linux-gnueabihf/include/bits/types/locale_t.h \
  /usr/arm-linux-gnueabihf/include/bits/types/__locale_t.h
-board.o: board.c /usr/arm-linux-gnueabihf/include/stdc-predef.h board.h
+board.o: board.c /usr/arm-linux-gnueabihf/include/stdc-predef.h board.h \
+ snake.h /usr/arm-linux-gnueabihf/include/stdlib.h \
+ /usr/arm-linux-gnueabihf/include/bits/libc-header-start.h \
+ /usr/arm-linux-gnueabihf/include/features.h \
+ /usr/arm-linux-gnueabihf/include/features-time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wordsize.h \
+ /usr/arm-linux-gnueabihf/include/bits/timesize.h \
+ /usr/arm-linux-gnueabihf/include/sys/cdefs.h \
+ /usr/arm-linux-gnueabihf/include/bits/long-double.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs-hard.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stddef.h \
+ /usr/arm-linux-gnueabihf/include/bits/waitflags.h \
+ /usr/arm-linux-gnueabihf/include/bits/waitstatus.h \
+ /usr/arm-linux-gnueabihf/include/bits/floatn.h \
+ /usr/arm-linux-gnueabihf/include/bits/floatn-common.h \
+ /usr/arm-linux-gnueabihf/include/sys/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/typesizes.h \
+ /usr/arm-linux-gnueabihf/include/bits/time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/clock_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/clockid_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/time_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/timer_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-intn.h \
+ /usr/arm-linux-gnueabihf/include/endian.h \
+ /usr/arm-linux-gnueabihf/include/bits/endian.h \
+ /usr/arm-linux-gnueabihf/include/bits/endianness.h \
+ /usr/arm-linux-gnueabihf/include/bits/byteswap.h \
+ /usr/arm-linux-gnueabihf/include/bits/uintn-identity.h \
+ /usr/arm-linux-gnueabihf/include/sys/select.h \
+ /usr/arm-linux-gnueabihf/include/bits/select.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/sigset_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__sigset_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_timeval.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_timespec.h \
+ /usr/arm-linux-gnueabihf/include/bits/pthreadtypes.h \
+ /usr/arm-linux-gnueabihf/include/bits/thread-shared-types.h \
+ /usr/arm-linux-gnueabihf/include/bits/pthreadtypes-arch.h \
+ /usr/arm-linux-gnueabihf/include/bits/atomic_wide_counter.h \
+ /usr/arm-linux-gnueabihf/include/bits/struct_mutex.h \
+ /usr/arm-linux-gnueabihf/include/bits/struct_rwlock.h \
+ /usr/arm-linux-gnueabihf/include/alloca.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdlib-bsearch.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdlib-float.h draw_module.h \
+ graphics.h
+draw_module.o: draw_module.c \
+ /usr/arm-linux-gnueabihf/include/stdc-predef.h draw_module.h snake.h \
+ /usr/arm-linux-gnueabihf/include/stdlib.h \
+ /usr/arm-linux-gnueabihf/include/bits/libc-header-start.h \
+ /usr/arm-linux-gnueabihf/include/features.h \
+ /usr/arm-linux-gnueabihf/include/features-time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wordsize.h \
+ /usr/arm-linux-gnueabihf/include/bits/timesize.h \
+ /usr/arm-linux-gnueabihf/include/sys/cdefs.h \
+ /usr/arm-linux-gnueabihf/include/bits/long-double.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs-hard.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stddef.h \
+ /usr/arm-linux-gnueabihf/include/bits/waitflags.h \
+ /usr/arm-linux-gnueabihf/include/bits/waitstatus.h \
+ /usr/arm-linux-gnueabihf/include/bits/floatn.h \
+ /usr/arm-linux-gnueabihf/include/bits/floatn-common.h \
+ /usr/arm-linux-gnueabihf/include/sys/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/typesizes.h \
+ /usr/arm-linux-gnueabihf/include/bits/time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/clock_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/clockid_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/time_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/timer_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-intn.h \
+ /usr/arm-linux-gnueabihf/include/endian.h \
+ /usr/arm-linux-gnueabihf/include/bits/endian.h \
+ /usr/arm-linux-gnueabihf/include/bits/endianness.h \
+ /usr/arm-linux-gnueabihf/include/bits/byteswap.h \
+ /usr/arm-linux-gnueabihf/include/bits/uintn-identity.h \
+ /usr/arm-linux-gnueabihf/include/sys/select.h \
+ /usr/arm-linux-gnueabihf/include/bits/select.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/sigset_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__sigset_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_timeval.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_timespec.h \
+ /usr/arm-linux-gnueabihf/include/bits/pthreadtypes.h \
+ /usr/arm-linux-gnueabihf/include/bits/thread-shared-types.h \
+ /usr/arm-linux-gnueabihf/include/bits/pthreadtypes-arch.h \
+ /usr/arm-linux-gnueabihf/include/bits/atomic_wide_counter.h \
+ /usr/arm-linux-gnueabihf/include/bits/struct_mutex.h \
+ /usr/arm-linux-gnueabihf/include/bits/struct_rwlock.h \
+ /usr/arm-linux-gnueabihf/include/alloca.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdlib-bsearch.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdlib-float.h graphics.h \
+ /usr/arm-linux-gnueabihf/include/stdio.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdarg.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__fpos_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__mbstate_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__fpos64_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__FILE.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/FILE.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_FILE.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdio_lim.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdio.h \
+ /usr/arm-linux-gnueabihf/include/string.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/locale_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__locale_t.h \
+ /usr/arm-linux-gnueabihf/include/strings.h draw_tools.h board.h \
+ periferial_module.h mzapo_parlcd.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/bits/wchar.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-uintn.h signs.h
 font_prop14x16.o: font_prop14x16.c \
  /usr/arm-linux-gnueabihf/include/stdc-predef.h font_types.h \
  /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdint.h \
@@ -397,3 +513,150 @@ font_rom8x16.o: font_rom8x16.c \
  /usr/arm-linux-gnueabihf/include/bits/wchar.h \
  /usr/arm-linux-gnueabihf/include/bits/stdint-intn.h \
  /usr/arm-linux-gnueabihf/include/bits/stdint-uintn.h
+periferial_module.o: periferial_module.c \
+ /usr/arm-linux-gnueabihf/include/stdc-predef.h periferial_module.h \
+ mzapo_parlcd.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/bits/libc-header-start.h \
+ /usr/arm-linux-gnueabihf/include/features.h \
+ /usr/arm-linux-gnueabihf/include/features-time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wordsize.h \
+ /usr/arm-linux-gnueabihf/include/bits/timesize.h \
+ /usr/arm-linux-gnueabihf/include/sys/cdefs.h \
+ /usr/arm-linux-gnueabihf/include/bits/long-double.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs-hard.h \
+ /usr/arm-linux-gnueabihf/include/bits/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/typesizes.h \
+ /usr/arm-linux-gnueabihf/include/bits/time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wchar.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-intn.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-uintn.h mzapo_regs.h
+draw_tools.o: draw_tools.c /usr/arm-linux-gnueabihf/include/stdc-predef.h \
+ draw_tools.h font_types.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/bits/libc-header-start.h \
+ /usr/arm-linux-gnueabihf/include/features.h \
+ /usr/arm-linux-gnueabihf/include/features-time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wordsize.h \
+ /usr/arm-linux-gnueabihf/include/bits/timesize.h \
+ /usr/arm-linux-gnueabihf/include/sys/cdefs.h \
+ /usr/arm-linux-gnueabihf/include/bits/long-double.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs-hard.h \
+ /usr/arm-linux-gnueabihf/include/bits/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/typesizes.h \
+ /usr/arm-linux-gnueabihf/include/bits/time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wchar.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-intn.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-uintn.h periferial_module.h \
+ mzapo_parlcd.h graphics.h
+window_module.o: window_module.c \
+ /usr/arm-linux-gnueabihf/include/stdc-predef.h window_module.h \
+ mzapo_parlcd.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/stdint.h \
+ /usr/arm-linux-gnueabihf/include/bits/libc-header-start.h \
+ /usr/arm-linux-gnueabihf/include/features.h \
+ /usr/arm-linux-gnueabihf/include/features-time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wordsize.h \
+ /usr/arm-linux-gnueabihf/include/bits/timesize.h \
+ /usr/arm-linux-gnueabihf/include/sys/cdefs.h \
+ /usr/arm-linux-gnueabihf/include/bits/long-double.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs-hard.h \
+ /usr/arm-linux-gnueabihf/include/bits/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/typesizes.h \
+ /usr/arm-linux-gnueabihf/include/bits/time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wchar.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-intn.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-uintn.h graphics.h \
+ draw_module.h snake.h /usr/arm-linux-gnueabihf/include/stdlib.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stddef.h \
+ /usr/arm-linux-gnueabihf/include/bits/waitflags.h \
+ /usr/arm-linux-gnueabihf/include/bits/waitstatus.h \
+ /usr/arm-linux-gnueabihf/include/bits/floatn.h \
+ /usr/arm-linux-gnueabihf/include/bits/floatn-common.h \
+ /usr/arm-linux-gnueabihf/include/sys/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/clock_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/clockid_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/time_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/timer_t.h \
+ /usr/arm-linux-gnueabihf/include/endian.h \
+ /usr/arm-linux-gnueabihf/include/bits/endian.h \
+ /usr/arm-linux-gnueabihf/include/bits/endianness.h \
+ /usr/arm-linux-gnueabihf/include/bits/byteswap.h \
+ /usr/arm-linux-gnueabihf/include/bits/uintn-identity.h \
+ /usr/arm-linux-gnueabihf/include/sys/select.h \
+ /usr/arm-linux-gnueabihf/include/bits/select.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/sigset_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__sigset_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_timeval.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_timespec.h \
+ /usr/arm-linux-gnueabihf/include/bits/pthreadtypes.h \
+ /usr/arm-linux-gnueabihf/include/bits/thread-shared-types.h \
+ /usr/arm-linux-gnueabihf/include/bits/pthreadtypes-arch.h \
+ /usr/arm-linux-gnueabihf/include/bits/atomic_wide_counter.h \
+ /usr/arm-linux-gnueabihf/include/bits/struct_mutex.h \
+ /usr/arm-linux-gnueabihf/include/bits/struct_rwlock.h \
+ /usr/arm-linux-gnueabihf/include/alloca.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdlib-bsearch.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdlib-float.h draw_tools.h \
+ signs.h periferial_module.h
+settings.o: settings.c /usr/arm-linux-gnueabihf/include/stdc-predef.h \
+ settings.h /usr/arm-linux-gnueabihf/include/stdlib.h \
+ /usr/arm-linux-gnueabihf/include/bits/libc-header-start.h \
+ /usr/arm-linux-gnueabihf/include/features.h \
+ /usr/arm-linux-gnueabihf/include/features-time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/wordsize.h \
+ /usr/arm-linux-gnueabihf/include/bits/timesize.h \
+ /usr/arm-linux-gnueabihf/include/sys/cdefs.h \
+ /usr/arm-linux-gnueabihf/include/bits/long-double.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs.h \
+ /usr/arm-linux-gnueabihf/include/gnu/stubs-hard.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stddef.h \
+ /usr/arm-linux-gnueabihf/include/bits/waitflags.h \
+ /usr/arm-linux-gnueabihf/include/bits/waitstatus.h \
+ /usr/arm-linux-gnueabihf/include/bits/floatn.h \
+ /usr/arm-linux-gnueabihf/include/bits/floatn-common.h \
+ /usr/arm-linux-gnueabihf/include/sys/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/types.h \
+ /usr/arm-linux-gnueabihf/include/bits/typesizes.h \
+ /usr/arm-linux-gnueabihf/include/bits/time64.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/clock_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/clockid_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/time_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/timer_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdint-intn.h \
+ /usr/arm-linux-gnueabihf/include/endian.h \
+ /usr/arm-linux-gnueabihf/include/bits/endian.h \
+ /usr/arm-linux-gnueabihf/include/bits/endianness.h \
+ /usr/arm-linux-gnueabihf/include/bits/byteswap.h \
+ /usr/arm-linux-gnueabihf/include/bits/uintn-identity.h \
+ /usr/arm-linux-gnueabihf/include/sys/select.h \
+ /usr/arm-linux-gnueabihf/include/bits/select.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/sigset_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__sigset_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_timeval.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_timespec.h \
+ /usr/arm-linux-gnueabihf/include/bits/pthreadtypes.h \
+ /usr/arm-linux-gnueabihf/include/bits/thread-shared-types.h \
+ /usr/arm-linux-gnueabihf/include/bits/pthreadtypes-arch.h \
+ /usr/arm-linux-gnueabihf/include/bits/atomic_wide_counter.h \
+ /usr/arm-linux-gnueabihf/include/bits/struct_mutex.h \
+ /usr/arm-linux-gnueabihf/include/bits/struct_rwlock.h \
+ /usr/arm-linux-gnueabihf/include/alloca.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdlib-bsearch.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdlib-float.h \
+ /usr/arm-linux-gnueabihf/include/stdio.h \
+ /usr/lib/gcc-cross/arm-linux-gnueabihf/12/include/stdarg.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__fpos_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__mbstate_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__fpos64_t.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/__FILE.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/FILE.h \
+ /usr/arm-linux-gnueabihf/include/bits/types/struct_FILE.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdio_lim.h \
+ /usr/arm-linux-gnueabihf/include/bits/stdio.h

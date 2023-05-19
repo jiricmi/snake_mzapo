@@ -4,6 +4,7 @@
 
 #ifndef APO_PROJECT_BOARD_H
 #define APO_PROJECT_BOARD_H
+#include "snake.h"
 
 #define BOARD_HEIGHT 10
 #define BOARD_WIDTH 19

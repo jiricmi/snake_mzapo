@@ -5,6 +5,9 @@
 #include "player.h"
 #include <stdio.h>
 #include "snake.h"
+#include "board.h"
+#include "food.h"
+#include "periferial_module.h"
 
 struct player* malloc_player() {
     struct player* player = (struct player*) malloc(sizeof(struct player));
@@ -71,3 +74,32 @@ void check_direction(struct player* player ,const unsigned int knobs) {
     player->prev_knob = (unsigned int)my_knob;
 }
 
+unsigned short int check_snake(struct player* player) {
+    struct body_part_t* part = player->snake->head;
+    unsigned int x = part->x;
+    unsigned int y = part->y;
+    direction_func(&x, &y, player->snake->direction);
+    if(board_values[y][x] == 2) {
+        add_score(player);
+        add_body_part(player->snake, x, y);
+        setLEDtoColor(0x00FF0000);
+        create_food();
+    } else if (board_values[y][x] == 1 || board_values[y][x] == 5) {
+        return 1;
+    }
+    else {
+        int sum = move_snake(player->snake, x, y);
+        remove_tail(sum);
+    }
+    return 0;
+}
+
+void remove_tail(int sum) {
+    if(sum == -1) {
+        fprintf(stderr, "nebyl vyhozen zadny prvek");
+    } else {
+        int y = sum/19;
+        int x = sum - (y*19);
+        board_values[y][x] = 0;
+    }
+}

@@ -90,3 +90,31 @@ void remove_snake(struct snake_t* snake) {
         remove_body_part(snake);
     }
 }
+
+
+void direction_func(unsigned int* x, unsigned int* y, unsigned int direction) {
+    switch(direction) {
+        case 0:
+            *x += 1;
+            break;
+        case 1:
+            *y += 1;
+            break;
+        case 2:
+            *x -= 1;
+            break;
+        case 3:
+            *y -= 1;
+            break;
+        default:
+            printf("lmao");
+    }
+    if(*x == -1) {
+        *x = 18;
+    }
+    if(*y == -1) {
+        *y = 9;
+    }
+    *x = (*x)%19;
+    *y = (*y)%10;
+}

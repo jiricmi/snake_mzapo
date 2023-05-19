@@ -24,4 +24,5 @@ void add_body_part(struct snake_t* snake, const unsigned int x, const unsigned i
 int remove_body_part(struct snake_t* snake);
 struct snake_t* create_snake(const unsigned short int color);
 void remove_snake(struct snake_t* snake);
+void direction_func(unsigned int* x, unsigned int* y, unsigned int direction);
 #endif //APO_PROJECT_SNAKE_H

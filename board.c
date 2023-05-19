@@ -2,6 +2,9 @@
 // Created by jiricmi1 on 5/16/23.
 //
 #include "board.h"
+#include "draw_module.h"
+#include "graphics.h"
+#include "snake.h"
 
 
 unsigned char board_values[BOARD_HEIGHT][BOARD_WIDTH] = {
