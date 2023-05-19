@@ -46,3 +46,10 @@ void display_refresh() {
 uint32_t update_knobs() {
    return *(volatile uint32_t*)(mem_base + SPILED_REG_KNOBS_8BIT_o);
 }
+
+void knob_bounce(uint32_t* knobs) {
+  *knobs = update_knobs();
+  while((*knobs&0x04000000) != 0) {
+    *knobs = update_knobs();
+  }
+}

@@ -10,5 +10,6 @@ void draw_snake(struct snake_t* snake);
 void draw_board();
 void draw_end_game();
 void background_init(int game_background);
+void draw_background();
 
 #endif //APO_PROJECT_DRAW_MODULE_H

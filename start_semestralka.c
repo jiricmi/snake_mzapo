@@ -90,7 +90,12 @@ int main(int argc, char *argv[]) {
     uint32_t knobs = update_knobs();
     while(1) {
         int selected = main_menu_controll(&knobs);
+        knob_bounce(&knobs);
+        printf("selected: %d\n", selected);
         switch(selected) {
+          case 0:
+            gamemode_control(&knobs, settings);
+            break;
             case 3:
                 free_settings(settings);
                 return 0;

@@ -16,5 +16,6 @@ void write_direction_to_led(unsigned int direction);
 void setLEDtoColor(unsigned int color);
 void display_refresh();
 uint32_t update_knobs();
+void knob_bounce();
 
 #endif //APO_PROJECT_PERIFERIAL_MODULE_H

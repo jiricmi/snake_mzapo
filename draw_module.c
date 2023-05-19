@@ -111,3 +111,7 @@ void background_init(int game_background) {
         }
     }
 }
+
+void draw_background() {
+  draw_rect(0,0, LCD_WIDTH, LCD_HEIGHT, BLACK);
+}
