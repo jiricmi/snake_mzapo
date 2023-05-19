@@ -19,4 +19,6 @@ extern unsigned char background_board[BOARD_HEIGHT][BOARD_WIDTH];
 // ID 4: SHORT GRASS
 // ID 5: OBSTACLE
 
+void paste_graphics();
+
 #endif //APO_PROJECT_BOARD_H
