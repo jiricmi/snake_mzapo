@@ -21,21 +21,21 @@
 
 /* init on start */
 void init() {
-    // init display
-    display_buffer = (unsigned short int *)malloc(LCD_HEIGHT * LCD_WIDTH * 2);
-    parlcd_mem_base = map_phys_address(PARLCD_REG_BASE_PHYS, PARLCD_REG_SIZE, 0);
-    if (parlcd_mem_base == NULL) {
-        fprintf(stderr, "Cannot map phys lcd\n");
-        exit(1);
-    }
-    // init knobs
-    mem_base = map_phys_address(SPILED_REG_BASE_PHYS, SPILED_REG_SIZE, 0);
-    if(mem_base == NULL) {
-        fprintf(stderr, "Cannot map phys");
-        exit(1);
-    }
-    parlcd_hx8357_init(parlcd_mem_base);
-    display_refresh();
+  // init display
+  display_buffer = (unsigned short int *) malloc(LCD_HEIGHT*LCD_WIDTH*2);
+  parlcd_mem_base = map_phys_address(PARLCD_REG_BASE_PHYS, PARLCD_REG_SIZE, 0);
+  if (parlcd_mem_base==NULL) {
+    fprintf(stderr, "Cannot map phys lcd\n");
+    exit(1);
+  }
+  // init knobs
+  mem_base = map_phys_address(SPILED_REG_BASE_PHYS, SPILED_REG_SIZE, 0);
+  if (mem_base==NULL) {
+    fprintf(stderr, "Cannot map phys");
+    exit(1);
+  }
+  parlcd_hx8357_init(parlcd_mem_base);
+  display_refresh();
 }
 
 //int main(int argc, char *argv[]) {
@@ -84,23 +84,25 @@ void init() {
 
 
 int main(int argc, char *argv[]) {
-    init();
-    struct settings* settings = create_settings();
-
-    uint32_t knobs = update_knobs();
-    while(1) {
-        int selected = main_menu_controll(&knobs);
-        knob_bounce(&knobs);
-        printf("selected: %d\n", selected);
-        switch(selected) {
-          case 0:
-            gamemode_control(&knobs, settings);
-            break;
-            case 3:
-                free_settings(settings);
-                return 0;
-        }
+  init();
+  struct settings *settings = create_settings();
+  uint32_t knobs = update_knobs();
+  while (1) {
+    int selected = main_menu_control(&knobs);
+    knob_bounce(&knobs);
+    printf("selected: %d\n", selected);
+    switch (selected) {
+    case 0:gamemode_control(&knobs, settings);
+      break;
+    case 1:map_control(&knobs, settings);
+      break;
+    case 2:difficulty_control(&knobs, settings);
+      break;
+    case 3:free_settings(settings);
+      return 0;
     }
-    return 0;
+    print_settings(settings);
+  }
+  return 0;
 }
 

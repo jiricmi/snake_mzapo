@@ -5,14 +5,15 @@
 #ifndef APO_PROJECT_SETTINGS_H
 #define APO_PROJECT_SETTINGS_H
 struct settings {
-    short int gamemode;
-    short int difficulty;
-    short int map;
+  short int gamemode;
+  short int difficulty;
+  short int map;
 };
 
-void free_settings(struct settings* settings);
+void free_settings(struct settings *settings);
 
-struct settings* create_settings();
+struct settings *create_settings();
 
+void print_settings(struct settings *settings);
 
 #endif //APO_PROJECT_SETTINGS_H
