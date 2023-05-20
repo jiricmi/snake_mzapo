@@ -22,29 +22,28 @@ struct snake_t* malloc_snake() {
     }
     snake->tail = NULL;
     snake->head = NULL;
-    snake->color = 0;
     snake->size = 0;
     snake->direction = 0;
 
     return snake;
 }
 
-int move_snake(struct snake_t* snake, const unsigned int x, const unsigned int y) {
-    add_body_part(snake, x, y);
-    return remove_body_part(snake);
+int move_snake(struct snake_t *snake, unsigned int x, unsigned int y) {
+  add_body_part(snake, x, y);
+  return remove_body_part(snake);
 }
 
-void add_body_part(struct snake_t* snake, const unsigned int x, const unsigned int y) {
-    struct body_part_t* new_head = malloc_body();
-    new_head->x = x;
-    new_head->y = y;
-    if(snake->head == NULL) {
-        snake->head = new_head;
-        snake->tail = new_head;
-    } else {
-        struct body_part_t* head = snake->head;
-        new_head->next = head;
-        head->previous = new_head;
+void add_body_part(struct snake_t *snake, unsigned int x, unsigned int y) {
+  struct body_part_t *new_head = malloc_body();
+  new_head->x = x;
+  new_head->y = y;
+  if (snake->head==NULL) {
+    snake->head = new_head;
+    snake->tail = new_head;
+  } else {
+    struct body_part_t *head = snake->head;
+    new_head->next = head;
+    head->previous = new_head;
         snake->head = new_head;
     }
     snake->size += 1;
@@ -79,7 +78,6 @@ struct snake_t* create_snake(const unsigned short int color) {
     struct snake_t* snake = malloc_snake();
     snake->color = color;
     for(unsigned int i = 0; i < 3; ++i) {
-        printf("printos\n");
         add_body_part(snake, 8+i, 5);
     }
     return snake;
@@ -91,18 +89,14 @@ void remove_snake(struct snake_t* snake) {
     }
 }
 
-
-void direction_func(unsigned int* x, unsigned int* y, unsigned int direction) {
-    switch(direction) {
-        case 0:
-            *x += 1;
-            break;
-        case 1:
-            *y += 1;
-            break;
-        case 2:
-            *x -= 1;
-            break;
+void direction_func(unsigned int *x, unsigned int *y, int direction) {
+  switch (direction) {
+  case 0:*x += 1;
+    break;
+  case 1:*y += 1;
+    break;
+  case 2:*x -= 1;
+    break;
         case 3:
             *y -= 1;
             break;

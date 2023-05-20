@@ -1,3 +1,5 @@
 *.o
 .idea
 *.
+depends
+start_semestralka

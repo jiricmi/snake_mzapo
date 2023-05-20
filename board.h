@@ -13,6 +13,7 @@
 extern unsigned char board_values[BOARD_HEIGHT][BOARD_WIDTH];
 
 extern unsigned char background_board[BOARD_HEIGHT][BOARD_WIDTH];
+void init_board(int map);
 // ID 0: EMPTY
 // ID 1: SNAKE
 // ID 2: APPLE

@@ -9,6 +9,7 @@
 #include "signs.h"
 #include "periferial_module.h"
 #include "settings.h"
+#include "game_selector.h"
 
 #define MENU_ITEMS_COUNT 4
 
@@ -68,6 +69,8 @@ void gamemode_control(uint32_t *knobs, struct settings *settings) {
     return;
   }
   settings->gamemode = active_menu_item;
+  knob_bounce(knobs);
+  setup_game(knobs, settings);
 }
 
 void show_map(int active_menu_item) {

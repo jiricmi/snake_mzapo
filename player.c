@@ -8,28 +8,33 @@
 #include "board.h"
 #include "food.h"
 #include "periferial_module.h"
+#include "draw_module.h"
+#include <stdlib.h>
+#include <stdint.h>
 
-struct player* malloc_player() {
-    struct player* player = (struct player*) malloc(sizeof(struct player));
-    if(player == NULL) {
-        fprintf(stderr, "Cannot create Player");
-        exit(1);
-    }
-    return player;
+#define FIRST_PLAYER 16
+#define SECOND_PLAYER 0
+
+struct player *malloc_player() {
+  struct player *player = (struct player *) malloc(sizeof(struct player));
+  if (player==NULL) {
+    fprintf(stderr, "Cannot create Player");
+    exit(1);
+  }
+  return player;
 }
 
-
-struct player* create_player(const unsigned char number, const unsigned int knobs) {
-    if(number >= 2) {
-        fprintf(stderr, "Player: parameter out of border\n");
-        exit(1);
-    }
-    struct player* player = malloc_player();
-    player->snake = (number == 0) ? create_snake(0xF81F) : create_snake(0xFFE0);
-    player->score = 0;
-    player->knob_offset = (number == 0) ? 16 : 8;
-    player->prev_knob = (knobs>>player->knob_offset)&0xff;
-    return player;
+struct player *create_player(int number, uint32_t *knobs) {
+  if (number >= 2) {
+    fprintf(stderr, "Player: parameter out of border\n");
+    exit(1);
+  }
+  struct player *player = malloc_player();
+  player->snake = (number==0) ? create_snake(0xF81F) : create_snake(0xFFE0);
+  player->score = 0;
+  player->knob_offset = (number==0) ? FIRST_PLAYER : SECOND_PLAYER;
+  player->prev_knob = (*knobs >> player->knob_offset) & 0xff;
+  return player;
 }
 
 void add_score(struct player* player) {
@@ -95,11 +100,21 @@ unsigned short int check_snake(struct player* player) {
 }
 
 void remove_tail(int sum) {
-    if(sum == -1) {
-        fprintf(stderr, "nebyl vyhozen zadny prvek");
-    } else {
-        int y = sum/19;
-        int x = sum - (y*19);
-        board_values[y][x] = 0;
-    }
+  if (sum==-1) {
+    fprintf(stderr, "nebyl vyhozen zadny prvek");
+  } else {
+    int y = sum/19;
+    int x = sum - (y*19);
+    board_values[y][x] = 0;
+  }
+}
+
+void draw_player(struct player *player) {
+  draw_snake(player->snake);
+  draw_score(player->score);
+  if (player->knob_offset==FIRST_PLAYER) {
+    setLEDtoColor(0x00000000);
+    write_direction_to_led(player->snake->direction);
+    draw_board();
+  }
 }
