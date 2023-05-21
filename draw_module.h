@@ -7,6 +7,7 @@
 #include "snake.h"
 #include "player.h"
 #include <stddef.h>
+
 void draw_score(struct player **players, size_t size);
 void draw_snake(struct snake_t* snake);
 void draw_board();

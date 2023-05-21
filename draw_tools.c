@@ -9,6 +9,16 @@
 
 font_descriptor_t *fdes = &font_rom8x16;
 
+unsigned int u16_to_rgb(unsigned short int color) {
+    int red = (color >> 10) & 0x1F;
+    int green = (color >> 5) & 0x1F;
+    int blue = color & 0x1F;
+    red = (red * 255) / 31;
+    green = (green * 255) / 31;
+    blue = (blue * 255) / 31;
+    return (red << 16) | (green << 8) | blue;
+}
+
 unsigned short darken_color(unsigned short color, float factor) {
     unsigned short red = (color >> 10) & 0x1F;
     unsigned short green = (color >> 5) & 0x1F;

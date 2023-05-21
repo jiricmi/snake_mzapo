@@ -9,6 +9,7 @@
 #include "food.h"
 #include "periferial_module.h"
 #include "draw_module.h"
+#include "draw_tools.h"
 #include <stdlib.h>
 #include <stdint.h>
 
@@ -98,7 +99,8 @@ unsigned short int check_snake(struct player *player) {
     add_score(player);
     add_body_part(player->snake, x, y);
     create_food();
-    setLEDtoColor(0x00FF0000);
+    setLEDtoColor(u16_to_rgb(player->snake->color));
+    printf("#%x\n", u16_to_rgb(player->snake->color));
   } else if (board_values[y][x]==1 || board_values[y][x]==5) {
     return 1;
   } else {
@@ -129,7 +131,7 @@ void remove_tail(int sum) {
 
 void draw_player(struct player *player) {
   draw_snake(player->snake);
-  printf("score: %d\n", player->score);
+  printf("score: %ld\n", player->score);
   if (player->knob_offset==FIRST_PLAYER) {
     write_direction_to_led(player->snake->direction);
     draw_board();

@@ -32,6 +32,7 @@ void draw_score(struct player **players, size_t size) {
 }
 
 void draw_board() {
+    paste_graphics();
     for (int y = 0; y < 10; y++) {
         for (int x = 0; x < 19; x++) {
             switch(board_values[y][x]) {

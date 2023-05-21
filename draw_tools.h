@@ -7,6 +7,7 @@
 #define BLOCK_SIZE 25
 
 unsigned short darken_color(unsigned short color, float factor);
+unsigned int u16_to_rgb(unsigned short int color);
 void draw_char(int x, int y, char ch, unsigned int scale, unsigned short color);
 void draw_string(int x, int y, char *text, unsigned int size, unsigned int scale, unsigned short color, unsigned short background_color);
 void draw_pixel(int x, int y, const unsigned short int color);

@@ -41,7 +41,6 @@ int game_run(uint32_t *knobs, struct settings *settings, struct player **players
       printf("Hrac %d zemrel\n", end);
       break;
     }
-    paste_graphics();
     draw_players(players, size);
     display_refresh();
     clock_nanosleep(CLOCK_MONOTONIC, 0, &loop_delay, NULL);
