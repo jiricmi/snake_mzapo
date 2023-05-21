@@ -14,6 +14,7 @@
 #include <time.h>
 #include "graphics.h"
 #include "window_module.h"
+#include "path_finding.h"
 
 int get_delay(struct settings *settings) {
   switch (settings->difficulty) {
@@ -26,7 +27,7 @@ int get_delay(struct settings *settings) {
   }
 }
 
-int game_run(uint32_t *knobs, struct settings *settings, struct player **players, size_t size) {
+int game_run(uint32_t *knobs, struct settings *settings, struct player **players, size_t size, int ai) {
   struct timespec loop_delay = {.tv_sec = 0, .tv_nsec = get_delay(settings)*1000000};
   printf("kreslim hrace\n");
   draw_players(players, size);
@@ -35,7 +36,12 @@ int game_run(uint32_t *knobs, struct settings *settings, struct player **players
   unsigned short int end = 0;
   while (knob_press(knobs)) {
     *knobs = update_knobs();
-    check_directions(players, size, *knobs);
+    if (ai==0) {
+      check_directions(players, size, *knobs);
+    } else {
+      check_direction(players[0], *knobs);
+      find_best_direction(players[1]);
+    }
     end = check_snakes(players, size);
     if (end > 0) {
       printf("Hrac %d zemrel\n", end);
@@ -57,68 +63,26 @@ void setup_singleplayer(uint32_t *knobs, struct settings *settings) {
   printf("vyrabim hrace\n");
   players[0] = create_player(knobs, LIGHT_BROWN, 8, 5, FIRST_PLAYER_OFFSET);
   printf("zapinam hru\n");
-  game_run(knobs, settings, players, players_size);
+  game_run(knobs, settings, players, players_size, 0);
   //remove_players(players, players_size);
 }
-
-//  draw_player(player);
-//  knob_bounce(knobs);
-//  printf("start\n");
-//  while ((*knobs & 0x04000000)==0) {
-//    *knobs = update_knobs();
-//    check_direction(player, *knobs);
-//    unsigned short int end = check_snake(player);
-//    if (end==1) {
-//      printf("lmaon\n");
-//      break;
-//    }
-//    paste_graphics();
-//    draw_player(player);
-//    display_refresh();
-//    clock_nanosleep(CLOCK_MONOTONIC, 0, loop_delay, NULL);
-//  }
-//  printf("konec\n"); // dodelat konec
-//  free(player);
-//}
 
 void setup_multiplayer(uint32_t *knobs, struct settings *settings) {
   const size_t players_size = 2;
   struct player *players[players_size];
   players[0] = create_player(knobs, RED, 8, 5, FIRST_PLAYER_OFFSET);
   players[1] = create_player(knobs, BLUE, 8, 3, SECOND_PLAYER_OFFSET);
-  game_run(knobs, settings, players, players_size);
+  game_run(knobs, settings, players, players_size, 0);
   remove_players(players, players_size);
-
-//  struct player *player = create_player(knobs, MAGENTA, 8, 5, FIRST_PLAYER_OFFSET);
-//  struct player *player2 = create_player(knobs, CYAN, 8, 3, SECOND_PLAYER_OFFSET);
-//  draw_player(player);
-//  draw_player(player2);
-//  knob_bounce(knobs);
-//  printf("start\n");
-//  while ((*knobs & 0x04000000)==0) {
-//    *knobs = update_knobs();
-//    check_direction(player, *knobs);
-//    check_direction(player2, *knobs);
-//    unsigned short int end = check_snake(player);
-//    unsigned short int end2 = check_snake(player2);
-//    if (end==1 || end2==1) {
-//      printf("lmaon\n");
-//      break;
-//    }
-//    paste_graphics();
-//    draw_player(player);
-//    draw_player(player2);
-//    display_refresh();
-//    clock_nanosleep(CLOCK_MONOTONIC, 0, loop_delay, NULL);
-//  }
-//  printf("konec\n"); // dodelat konec
-//  free(player);
-  //free(player2);
-
 }
 
-void setup_ai(struct settings *settings) {
-
+void setup_ai(uint32_t *knobs, struct settings *settings) {
+  const size_t players_size = 2;
+  struct player *players[players_size];
+  players[0] = create_player(knobs, MAGENTA, 8, 5, FIRST_PLAYER_OFFSET);
+  players[1] = create_player(knobs, CYAN, 8, 3, SECOND_PLAYER_OFFSET);
+  game_run(knobs, settings, players, players_size, 1);
+  remove_players(players, players_size);
 }
 
 void setup_game(uint32_t *knobs, struct settings *settings) {
@@ -131,7 +95,7 @@ void setup_game(uint32_t *knobs, struct settings *settings) {
     break;
   case 1:setup_multiplayer(knobs, settings);
     break;
-  case 2:setup_ai(settings);
+  case 2:setup_ai(knobs, settings);
     break;
   default:fprintf(stderr, "Error: Invalid gamemode\n");
     exit(1);
