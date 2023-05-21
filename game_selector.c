@@ -45,6 +45,7 @@ int game_run(uint32_t *knobs, struct settings *settings, struct player **players
     draw_players(players, size);
     display_refresh();
     clock_nanosleep(CLOCK_MONOTONIC, 0, &loop_delay, NULL);
+    setLEDtoColor(0x00000000);
   }
   printf("konec\n");
   return end_game(knobs, players, size, end);
@@ -58,7 +59,7 @@ void setup_singleplayer(uint32_t *knobs, struct settings *settings) {
   players[0] = create_player(knobs, MAGENTA, 8, 5, FIRST_PLAYER_OFFSET);
   printf("zapinam hru\n");
   game_run(knobs, settings, players, players_size);
-  remove_players(players, players_size);
+  //remove_players(players, players_size);
 }
 
 //  draw_player(player);

@@ -98,8 +98,8 @@ unsigned short int check_snake(struct player *player) {
   if (board_values[y][x]==2) {
     add_score(player);
     add_body_part(player->snake, x, y);
+    create_food();
     setLEDtoColor(0x00FF0000);
-        create_food();
   } else if (board_values[y][x]==1 || board_values[y][x]==5) {
     return 1;
   } else {
@@ -133,7 +133,6 @@ void draw_player(struct player *player) {
   printf("score: %d\n", player->score);
   draw_score(player->score);
   if (player->knob_offset==FIRST_PLAYER) {
-    setLEDtoColor(0x00000000);
     write_direction_to_led(player->snake->direction);
     draw_board();
   }
