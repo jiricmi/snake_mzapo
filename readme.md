@@ -8,6 +8,10 @@ Cílem hry je nasbírat, co největší skóre. Hra končí, pokud had narazí d
 ## Manual
 
 ### Instalace
+K instalaci je potřeba deska MZAPO. Tento program je potřeba zkompilovat a nahrát do desky.
+V repu se nachází Makefile, který je nastavený pro kompilaci na desce MZAPO. Pro upload programu do desky je potřeba
+změnit ```TARGET_IP ?= 192.168.223.xxx```, kde za xxx dosadíte IP adresu desky.
+Poté pomocí ```make all``` můžete zkompilovat a slinkovat program. Pro upload do desky a spuštění aplikace použijte ```make run```.
 
 ### Ovládání
 
@@ -18,31 +22,31 @@ Točením vybírá hráč volbu a stiskem tlačítka potvrdí volbu.
 Menu se skládá ze tří částí:
 
 - **PLAY**
-    - Lze vybrat jaký herní mód che hráč hrát
-    - Po vybrání se spustí hra
-    - Vybrat je možné z následujících herních módů:
-        - **Single**
-            - Hraje pouze jeden hráč
-        - **Multi**
-            - Hraje se proti jinému hráči
-        - **AI**
-            - Hraje se proti počítači
+  - Lze vybrat jaký herní mód che hráč hrát
+  - Po vybrání se spustí hra
+  - Vybrat je možné z následujících herních módů:
+    - **Single**
+      - Hraje pouze jeden hráč
+    - **Multi**
+      - Hraje se proti jinému hráči
+    - **AI**
+      - Hraje se proti počítači
 - **MAP**
-    - Lze vybrat jakou mapu chce hráč hrát
-    - Po vybrání mapy se hráč vrátí do menu
-    - Mapa se uloží do nastavení a při dalším spuštění hry se načte
+  - Lze vybrat jakou mapu chce hráč hrát
+  - Po vybrání mapy se hráč vrátí do menu
+  - Mapa se uloží do nastavení a při dalším spuštění hry se načte
 - **DIFFICULTY**
-    - Hráč si vybere obtížnost hry
-    - Vyšší obtížnost zvyšuje rychlost hadů
-    - Obtížnost se uloží do nastavení a při dalším spuštění hry se načte
+  - Hráč si vybere obtížnost hry
+  - Vyšší obtížnost zvyšuje rychlost hadů
+  - Obtížnost se uloží do nastavení a při dalším spuštění hry se načte
 
 #### Hra
 
-Hra se ovládá pomocí **točících knoflíků**. Ovládání je stejné pro všechny herní módy.
+Hra se ovládá pomocí **točících knoflíků**. Ovládání je stejné pro všechny herní módy.  
 Tzn. hráč ovládá hada pomocí **červeného** knoflíku. Pokud hraje hráč proti jinému hráči, tak druhý hráč ovládá hada
 pomocí **modrého** knoflíku.
-Pokud hraje hráč proti počítači, tak počítač ovládá hada sám.
-Hra se ovládá tak, že točením knoflíku se had otáčí do daného směru.
+Pokud hraje hráč proti počítači, tak počítač ovládá hada sám.  
+Hra se ovládá tak, že točením knoflíku se had otáčí do daného směru.  
 Hra se ukončí stiskem **červeného** tlačítka.
 
 #### Konec hry
@@ -51,3 +55,5 @@ Konec hry nastane pokud se had sám do sebe zakousne nebo pokud se zakousne do o
 Po skončení hry se zobrazí skóre. Hráč se může vrátit do menu stiskem **červeného** tlačítka.
 Pokud hráč chce hrát znova se stejným nastavením, tak stiskne **modré** tlačítko.
 
+## Wiki
+Pro pokračování dokumentace naštivte wiki stránku na gitlabu.
