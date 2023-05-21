@@ -38,16 +38,16 @@ void draw_board() {
                 case 1:
                     break;
                 case 2:
-                    draw_graphics(x,y, BLOCK_SIZE, appleGraphics);
+                    draw_graphics(x,y, BLOCK_SIZE, appleGraphics, BLACK);
                     break;
                 case 3:
-                    draw_graphics(x,y, BLOCK_SIZE, tallGrassGraphics);
+                    draw_graphics(x,y, BLOCK_SIZE, tallGrassGraphics, BLACK);
                     break;
                 case 4:
-                    draw_graphics(x,y, BLOCK_SIZE, shortGrassGraphics);
+                    draw_graphics(x,y, BLOCK_SIZE, shortGrassGraphics, BLACK);
                     break;
                 case 5:
-                    draw_graphics(x,y, BLOCK_SIZE, holeGraphics);
+                    draw_graphics(x,y, BLOCK_SIZE, holeGraphics, BLACK);
                     break;
                 default:
                     draw_rect(x, y, BLOCK_SIZE, BLOCK_SIZE, GREEN);
@@ -62,36 +62,34 @@ void draw_snake(struct snake_t* snake) {
     board_values[part->y][part->x] = 1;
     switch(direction) {
         case 0:
-            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadWest);
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadWest, snake->color);
             break;
         case 1:
-            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadSouth);
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadSouth, snake->color);
             break;
         case 2:
-            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadEast);
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadEast, snake->color);
             break;
         case 3:
-            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadNorth);
+            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeHeadNorth, snake->color);
             break;
     }
     part = part->next;
     while(part != NULL){
         board_values[part->y][part->x] = 1;
         if (part->next == NULL) {
-          if (part->previous==NULL) {
-          }
           if (part->previous->x > part->x) {
-            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailEast);
+            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailEast, snake->color);
           } else if (part->previous->x < part->x) {
-            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailWest);
+            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailWest, snake->color);
           } else if (part->previous->y > part->y) {
-            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailSouth);
+            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailSouth, snake->color);
           } else if (part->previous->y < part->y) {
-            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailNorth);
+            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailNorth, snake->color);
           }
           break;
         } else {
-          draw_graphics(part->x, part->y, BLOCK_SIZE, snakeBody);
+          draw_graphics(part->x, part->y, BLOCK_SIZE, snakeBody, snake->color);
           part = part->next;
         }
     }

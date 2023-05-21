@@ -9,6 +9,19 @@
 
 font_descriptor_t *fdes = &font_rom8x16;
 
+unsigned short darken_color(unsigned short color, float factor) {
+    unsigned short red = (color >> 10) & 0x1F;
+    unsigned short green = (color >> 5) & 0x1F;
+    unsigned short blue = color & 0x1F;
+
+    red = (unsigned short)(red * factor);
+    green = (unsigned short)(green * factor);
+    blue = (unsigned short)(blue * factor);
+
+    unsigned short darkenedColor = (red << 10) | (green << 5) | blue;
+    return darkenedColor;
+}
+
 void draw_pixel(int x, int y, const unsigned short int color) {
     if (x>=0 && x<480 && y>=0 && y<320) {
         display_buffer[x+480*y] = color;
@@ -25,7 +38,7 @@ void draw_rect(const unsigned int x, const unsigned int y, const unsigned int si
 
 
 
-void draw_graphics(const unsigned int x, const unsigned int y, const unsigned int size, const unsigned char graphics[25][25]) {
+void draw_graphics(const unsigned int x, const unsigned int y, const unsigned int size, const unsigned char graphics[25][25], const unsigned short int snake_color) {
     for(unsigned int i = 0; i < size; ++i) {
         for(unsigned int j = 0; j < size; ++j) {
             switch(graphics[j][i]) {
@@ -55,6 +68,12 @@ void draw_graphics(const unsigned int x, const unsigned int y, const unsigned in
                     break;
                 case Y:
                     draw_pixel(size*x+i, size*y+j, WHITE);
+                    break;
+                case A:
+                    draw_pixel(size*x+i, size*y+j, snake_color);
+                    break;
+                case B:
+                    draw_pixel(size*x+i, size*y+j, darken_color(snake_color, 0.8));
                     break;
                 default:
                     draw_pixel(size*x+i, size*y+j, GREEN);
