@@ -56,7 +56,7 @@ void setup_singleplayer(uint32_t *knobs, struct settings *settings) {
   const size_t players_size = 1;
   struct player *players[players_size];
   printf("vyrabim hrace\n");
-  players[0] = create_player(knobs, MAGENTA, 8, 5, FIRST_PLAYER_OFFSET);
+  players[0] = create_player(knobs, WHITE, 8, 5, FIRST_PLAYER_OFFSET);
   printf("zapinam hru\n");
   game_run(knobs, settings, players, players_size);
   //remove_players(players, players_size);
@@ -85,8 +85,8 @@ void setup_singleplayer(uint32_t *knobs, struct settings *settings) {
 void setup_multiplayer(uint32_t *knobs, struct settings *settings) {
   const size_t players_size = 2;
   struct player *players[players_size];
-  players[0] = create_player(knobs, MAGENTA, 8, 5, FIRST_PLAYER_OFFSET);
-  players[1] = create_player(knobs, CYAN, 8, 3, SECOND_PLAYER_OFFSET);
+  players[0] = create_player(knobs, RED, 8, 5, FIRST_PLAYER_OFFSET);
+  players[1] = create_player(knobs, BLUE, 8, 3, SECOND_PLAYER_OFFSET);
   game_run(knobs, settings, players, players_size);
   remove_players(players, players_size);
 

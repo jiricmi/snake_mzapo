@@ -5,7 +5,9 @@
 #ifndef APO_PROJECT_DRAW_MODULE_H
 #define APO_PROJECT_DRAW_MODULE_H
 #include "snake.h"
-void draw_score(int score);
+#include "player.h"
+#include <stddef.h>
+void draw_score(struct player **players, size_t size);
 void draw_snake(struct snake_t* snake);
 void draw_board();
 void draw_end_game();

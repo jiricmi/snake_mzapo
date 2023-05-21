@@ -129,7 +129,7 @@ void remove_tail(int sum) {
 
 void draw_player(struct player *player) {
   draw_snake(player->snake);
-  draw_score(player->score);
+  printf("score: %d\n", player->score);
   if (player->knob_offset==FIRST_PLAYER) {
     write_direction_to_led(player->snake->direction);
     draw_board();
@@ -140,4 +140,5 @@ void draw_players(struct player **players, size_t size) {
   for (int i = 0; i < size; i++) {
     draw_player(players[i]);
   }
+  draw_score(players, size);
 }

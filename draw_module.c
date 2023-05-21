@@ -11,17 +11,24 @@
 #include "snake.h"
 #include "periferial_module.h"
 #include "signs.h"
+#include "player.h"
 
-void draw_score(int score) {
+void draw_score(struct player **players, size_t size) {
     for(unsigned int i = 0; i < 480; ++i) {
         for(unsigned int j = 250; j < 320; ++j) {
             draw_pixel(i, j, BLACK);
         }
     }
-    char buffer[20];
-    snprintf(buffer, 20, "%d", score);
-    draw_string(0, 290, "SCORE", 5, 2, WHITE, 0);
-    draw_string(125, 265, buffer, strlen(buffer), 4, WHITE, 0);
+    char player_one_buffer[5];
+    char player_two_buffer[5];
+    snprintf(player_one_buffer, 5, "%ld", players[0]->score);
+    draw_string(25, 265, "SCORE", 5, 4, WHITE , 0);
+    draw_string(250, 265, player_one_buffer, strlen(player_one_buffer), 4, players[0]->snake->color , 0);
+    if (size > 1) {
+        draw_string(300, 265, ":", 1, 4, WHITE , 0);
+        snprintf(player_two_buffer, 5, "%ld", players[1]->score);
+        draw_string(350, 265, player_two_buffer, strlen(player_two_buffer), 4, players[1]->snake->color , 0);
+    }
 }
 
 void draw_board() {
