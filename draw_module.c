@@ -105,9 +105,9 @@ void draw_end_game(struct player **players, size_t size) {
         snprintf(player_one_buffer, 5, "%ld", players[0]->score);
         draw_string(220, 100, player_one_buffer, strlen(player_one_buffer), 4, WHITE , 0);
     } else {
+        draw_string(225, 100, ":", 1, 4, WHITE , 0);
         snprintf(player_one_buffer, 5, "%ld", players[0]->score);
         draw_string(175, 100, player_one_buffer, strlen(player_one_buffer), 4, players[0]->snake->color , 0);
-        draw_string(225, 100, ":", 1, 4, WHITE , 0);
         snprintf(player_two_buffer, 5, "%ld", players[1]->score);
         draw_string(275, 100, player_two_buffer, strlen(player_two_buffer), 4, players[1]->snake->color , 0);
     }
