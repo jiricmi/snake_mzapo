@@ -22,7 +22,7 @@ struct snake_t *malloc_snake();
 int move_snake(struct snake_t *snake, unsigned int x, unsigned int y);
 void add_body_part(struct snake_t *snake, unsigned int x, unsigned int y);
 int remove_body_part(struct snake_t *snake);
-struct snake_t *create_snake(const unsigned short int color);
+struct snake_t *create_snake(const unsigned short int color, unsigned int x, unsigned int y);
 void remove_snake(struct snake_t *snake);
 void direction_func(unsigned int *x, unsigned int *y, int direction);
 #endif //APO_PROJECT_SNAKE_H

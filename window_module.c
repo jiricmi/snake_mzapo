@@ -10,12 +10,18 @@
 #include "periferial_module.h"
 #include "settings.h"
 #include "game_selector.h"
+#include <stdint.h>
 
 #define MENU_ITEMS_COUNT 4
 
-void end_game() {
+int end_game(uint32_t *knobs, struct player **players, size_t size, unsigned short int loser) {
   draw_end_game();
   display_refresh();
+  knob_bounce(knobs);
+  while (knob_press(knobs)) {
+    *knobs = update_knobs();
+  }; // todo: bud vratit do menu vzdy nebo nechat vybrat
+  return 0;
 }
 
 void show_difficulty(int active_menu_item) {

@@ -17,5 +17,6 @@ void setLEDtoColor(unsigned int color);
 void display_refresh();
 uint32_t update_knobs();
 void knob_bounce();
+int knob_press(uint32_t *knobs);
 
 #endif //APO_PROJECT_PERIFERIAL_MODULE_H

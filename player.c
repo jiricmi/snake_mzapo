@@ -24,15 +24,11 @@ struct player *malloc_player() {
   return player;
 }
 
-struct player *create_player(int number, uint32_t *knobs) {
-  if (number >= 2) {
-    fprintf(stderr, "Player: parameter out of border\n");
-    exit(1);
-  }
+struct player *create_player(uint32_t *knobs, unsigned short int color, unsigned int x, unsigned int y, int offset) {
   struct player *player = malloc_player();
-  player->snake = (number==0) ? create_snake(0xF81F) : create_snake(0xFFE0);
+  player->snake = create_snake(color, x, y);
   player->score = 0;
-  player->knob_offset = (number==0) ? FIRST_PLAYER : SECOND_PLAYER;
+  player->knob_offset = offset;
   player->prev_knob = (*knobs >> player->knob_offset) & 0xff;
   return player;
 }
@@ -42,23 +38,32 @@ void add_score(struct player* player) {
 }
 
 void add_bonus(struct player* player) {
-    player->score += 10;
+  player->score += 10;
 }
 
-void remove_player(struct player* player) {
-    remove_snake(player->snake);
-    free(player);
+void remove_player(struct player *player) {
+  if (player->snake!=NULL) {
+    //remove_snake(player->snake);
+    free(player->snake);
+  }
+}
+
+void remove_players(struct player **player, size_t size) {
+  for (int i = 0; i < 1; i++) {
+    remove_player(player[i]);
+    free(player[i]);
+  }
 }
 
 int normalize_direction(int direction) {
-    if(direction < 0) {
-        return 3;
-    } else {
-        return direction % 4;
-    }
+  if (direction < 0) {
+    return 3;
+  } else {
+    return direction%4;
+  }
 }
 
-void check_direction(struct player* player ,const unsigned int knobs) {
+void check_direction(struct player *player, const unsigned int knobs) {
     unsigned int my_knob = (knobs>>player->knob_offset)&0xff;
     if(my_knob - player->prev_knob < 4) {
         my_knob = (knobs>>player->knob_offset)&0xff;
@@ -69,34 +74,48 @@ void check_direction(struct player* player ,const unsigned int knobs) {
         new_dir += 1;
     } else if(player->prev_knob >= 0 && player->prev_knob <= 25
     && my_knob <= 255 && my_knob >= 230) {
-        new_dir -= 1;
-    } else if ((int)(my_knob - player->prev_knob) >= 3) {
-        new_dir += 1;
-    } else if((int)(player->prev_knob - my_knob) >= 3) {
-        new_dir -= 1;
+      new_dir -= 1;
+    } else if ((int) (my_knob - player->prev_knob) >= 3) {
+      new_dir += 1;
+    } else if ((int) (player->prev_knob - my_knob) >= 3) {
+      new_dir -= 1;
     }
-    player->snake->direction = normalize_direction(new_dir);
-    player->prev_knob = (unsigned int)my_knob;
+  player->snake->direction = normalize_direction(new_dir);
+  player->prev_knob = (unsigned int) my_knob;
 }
 
-unsigned short int check_snake(struct player* player) {
-    struct body_part_t* part = player->snake->head;
-    unsigned int x = part->x;
-    unsigned int y = part->y;
-    direction_func(&x, &y, player->snake->direction);
-    if(board_values[y][x] == 2) {
-        add_score(player);
-        add_body_part(player->snake, x, y);
-        setLEDtoColor(0x00FF0000);
+void check_directions(struct player **players, size_t size, const unsigned int knobs) {
+  for (int i = 0; i < size; i++) {
+    check_direction(players[i], knobs);
+  }
+}
+
+unsigned short int check_snake(struct player *player) {
+  struct body_part_t *part = player->snake->head;
+  unsigned int x = part->x;
+  unsigned int y = part->y;
+  direction_func(&x, &y, player->snake->direction);
+  if (board_values[y][x]==2) {
+    add_score(player);
+    add_body_part(player->snake, x, y);
+    setLEDtoColor(0x00FF0000);
         create_food();
-    } else if (board_values[y][x] == 1 || board_values[y][x] == 5) {
-        return 1;
+  } else if (board_values[y][x]==1 || board_values[y][x]==5) {
+    return 1;
+  } else {
+    int sum = move_snake(player->snake, x, y);
+    remove_tail(sum);
+  }
+  return 0;
+}
+
+unsigned short int check_snakes(struct player **players, size_t size) {
+  for (int i = 0; i < size; i++) {
+    if (check_snake(players[i])) {
+      return i + 1;
     }
-    else {
-        int sum = move_snake(player->snake, x, y);
-        remove_tail(sum);
-    }
-    return 0;
+  }
+  return 0;
 }
 
 void remove_tail(int sum) {
@@ -111,10 +130,17 @@ void remove_tail(int sum) {
 
 void draw_player(struct player *player) {
   draw_snake(player->snake);
+  printf("score: %d\n", player->score);
   draw_score(player->score);
   if (player->knob_offset==FIRST_PLAYER) {
     setLEDtoColor(0x00000000);
     write_direction_to_led(player->snake->direction);
     draw_board();
+  }
+}
+
+void draw_players(struct player **players, size_t size) {
+  for (int i = 0; i < size; i++) {
+    draw_player(players[i]);
   }
 }

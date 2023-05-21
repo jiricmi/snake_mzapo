@@ -12,7 +12,7 @@ LDLIBS += -lrt -lpthread
 SOURCES = start_semestralka.c mzapo_phys.c mzapo_parlcd.c serialize_lock.c snake.c player.c food.c board.c draw_module.c
 SOURCES += font_prop14x16.c font_rom8x16.c periferial_module.c draw_tools.c window_module.c settings.c game_selector.c
 TARGET_EXE = snake_semestralwork
-TARGET_IP ?= 192.168.223.131
+TARGET_IP ?= 192.168.223.167
 ifeq ($(TARGET_IP),)
 ifneq ($(filter debug run,$(MAKECMDGOALS)),)
 $(warning The target IP address is not set)

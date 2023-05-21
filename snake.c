@@ -74,19 +74,23 @@ int remove_body_part(struct snake_t* snake) {
     }
 }
 
-struct snake_t* create_snake(const unsigned short int color) {
-    struct snake_t* snake = malloc_snake();
-    snake->color = color;
-    for(unsigned int i = 0; i < 3; ++i) {
-        add_body_part(snake, 8+i, 5);
-    }
-    return snake;
+struct snake_t *create_snake(const unsigned short int color, unsigned int x, unsigned int y) {
+  struct snake_t *snake = malloc_snake();
+  snake->color = color;
+  for (unsigned int i = 0; i < 3; ++i) {
+    add_body_part(snake, x + i, y);
+  }
+  return snake;
 }
 
 void remove_snake(struct snake_t* snake) {
-    while(snake->size != 0) {
-        remove_body_part(snake);
-    }
+  struct body_part_t *head = snake->head;
+  struct body_part_t *next;
+  while (head!=NULL) {
+    next = head->next;
+    free(head);
+    head = next;
+  }
 }
 
 void direction_func(unsigned int *x, unsigned int *y, int direction) {

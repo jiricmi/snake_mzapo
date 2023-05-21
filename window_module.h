@@ -4,8 +4,10 @@
 
 #ifndef APO_PROJECT_WINDOW_MODULE_H
 #define APO_PROJECT_WINDOW_MODULE_H
-#include "mzapo_parlcd.h"
+#include <stdint.h>
+#include <stddef.h>
 #include "settings.h"
+#include "player.h"
 typedef struct MenuItem {
   int x;
   int y;
@@ -13,7 +15,7 @@ typedef struct MenuItem {
   int textLength;
 } MenuItem;
 
-void end_game();
+int end_game(uint32_t *knobs, struct player **players, size_t size, unsigned short int loser);
 int main_menu_control(uint32_t *knobs);
 void gamemode_control(uint32_t *knobs, struct settings *settings);
 void map_control(uint32_t *knobs, struct settings *settings);
