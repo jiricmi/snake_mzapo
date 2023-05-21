@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <time.h>
 
-int food[2] = {4, 2};
+int food[2] = {2, 4};
 
 void create_food() {
   unsigned int free_x[BOARD_WIDTH*BOARD_HEIGHT];

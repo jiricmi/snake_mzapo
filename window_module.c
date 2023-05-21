@@ -18,10 +18,13 @@ int end_game(uint32_t *knobs, struct player **players, size_t size, unsigned sho
   draw_end_game(players, size);
   display_refresh();
   knob_bounce(knobs);
-  while (knob_press(knobs)) {
+  while ((*knobs & 0x04000000)==0 && (*knobs & 0x01000000)==0) {
     *knobs = update_knobs();
   };
-  return 0;
+  if ((*knobs & 0x04000000)!=0) {
+    return 0;
+  }
+  return 1;
 }
 
 void show_difficulty(int active_menu_item) {
@@ -66,6 +69,7 @@ void show_gamemode(int active_menu_item) {
 
 void gamemode_control(uint32_t *knobs, struct settings *settings) {
   int active_menu_item = 0;
+  knob_bounce(knobs);
   while ((*knobs & 0x04000000)==0) {
     *knobs = update_knobs();
     active_menu_item = ((*knobs >> 16) & 0xff >> 4)/4; // dodelat konstatu
@@ -90,9 +94,12 @@ void show_map(int active_menu_item) {
 
 void map_control(uint32_t *knobs, struct settings *settings) {
   int active_menu_item = 0;
+  knob_bounce(knobs);
   while ((*knobs & 0x04000000)==0) {
     *knobs = update_knobs();
     active_menu_item = ((*knobs >> 16) & 0xff >> 4)/3; // dodelat konstatu
+    if (active_menu_item==4)
+      active_menu_item = 0;
     show_map(active_menu_item);
   }
   settings->map = active_menu_item;

@@ -20,7 +20,7 @@ struct player *create_player(uint32_t *knobs, unsigned short int color, unsigned
 void add_score(struct player *player);
 void add_bonus(struct player *player);
 void check_direction(struct player *player, const unsigned int knobs);
-void check_directions(struct player **players, size_t size, const unsigned int knobs);
+void check_directions(struct player **players, size_t size, const unsigned int knobs, int ai);
 unsigned short int check_snake(struct player *player);
 void remove_tail(int sum);
 void draw_player(struct player *player);
