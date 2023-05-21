@@ -71,19 +71,22 @@ void draw_snake(struct snake_t* snake) {
     while(part != NULL){
         board_values[part->y][part->x] = 1;
         if (part->next == NULL) {
-            if (part->previous->x > part->x) {
-                draw_graphics(part->x,part->y, BLOCK_SIZE, snakeTailEast);
-            } else if (part->previous->x < part->x) {
-                draw_graphics(part->x,part->y, BLOCK_SIZE, snakeTailWest);
-            } else if (part->previous->y > part->y) {
-                draw_graphics(part->x,part->y, BLOCK_SIZE, snakeTailSouth);
-            } else if (part->previous->y < part->y) {
-                draw_graphics(part->x,part->y, BLOCK_SIZE, snakeTailNorth);
-            }
+          if (part->previous==NULL) {
+          }
+          if (part->previous->x > part->x) {
+            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailEast);
+          } else if (part->previous->x < part->x) {
+            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailWest);
+          } else if (part->previous->y > part->y) {
+            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailSouth);
+          } else if (part->previous->y < part->y) {
+            draw_graphics(part->x, part->y, BLOCK_SIZE, snakeTailNorth);
+          }
+          break;
         } else {
-            draw_graphics(part->x,part->y, BLOCK_SIZE, snakeBody);
+          draw_graphics(part->x, part->y, BLOCK_SIZE, snakeBody);
+          part = part->next;
         }
-        part = part->next;
     }
 }
 
