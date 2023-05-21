@@ -43,15 +43,14 @@ void add_bonus(struct player* player) {
 
 void remove_player(struct player *player) {
   if (player->snake!=NULL) {
-    //remove_snake(player->snake);
-    free(player->snake);
+    remove_snake(player->snake);
   }
+  free(player);
 }
 
 void remove_players(struct player **player, size_t size) {
-  for (int i = 0; i < 1; i++) {
+  for (int i = 0; i < size; i++) {
     remove_player(player[i]);
-    free(player[i]);
   }
 }
 
@@ -130,7 +129,6 @@ void remove_tail(int sum) {
 
 void draw_player(struct player *player) {
   draw_snake(player->snake);
-  printf("score: %d\n", player->score);
   draw_score(player->score);
   if (player->knob_offset==FIRST_PLAYER) {
     setLEDtoColor(0x00000000);

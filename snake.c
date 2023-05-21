@@ -6,12 +6,14 @@
 #include <stdio.h>
 
 struct body_part_t* malloc_body() {
-    struct body_part_t* body = (struct body_part_t*) malloc(sizeof(struct body_part_t));
-    if(body == NULL) {
-        fprintf(stderr, "Cannot malloc body\n");
-        exit(1);
-    }
-    return body;
+  struct body_part_t *body = (struct body_part_t *) malloc(sizeof(struct body_part_t));
+  if (body==NULL) {
+    fprintf(stderr, "Cannot malloc body\n");
+    exit(1);
+  }
+  body->next = NULL;
+  body->previous = NULL;
+  return body;
 }
 
 struct snake_t* malloc_snake() {
@@ -23,7 +25,8 @@ struct snake_t* malloc_snake() {
     snake->tail = NULL;
     snake->head = NULL;
     snake->size = 0;
-    snake->direction = 0;
+  snake->direction = 0;
+  snake->color = 0;
 
     return snake;
 }
@@ -44,7 +47,7 @@ void add_body_part(struct snake_t *snake, unsigned int x, unsigned int y) {
     struct body_part_t *head = snake->head;
     new_head->next = head;
     head->previous = new_head;
-        snake->head = new_head;
+    snake->head = new_head;
     }
     snake->size += 1;
 }
@@ -91,6 +94,7 @@ void remove_snake(struct snake_t* snake) {
     free(head);
     head = next;
   }
+  free(snake);
 }
 
 void direction_func(unsigned int *x, unsigned int *y, int direction) {
@@ -101,12 +105,11 @@ void direction_func(unsigned int *x, unsigned int *y, int direction) {
     break;
   case 2:*x -= 1;
     break;
-        case 3:
-            *y -= 1;
-            break;
-        default:
-            printf("lmao");
-    }
+  case 3:*y -= 1;
+    break;
+  default:fprintf(stderr, "Error: wrong direction\n");
+    exit(1);
+  }
     if(*x == -1) {
         *x = 18;
     }
