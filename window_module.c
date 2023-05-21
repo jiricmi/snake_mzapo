@@ -15,22 +15,22 @@
 #define MENU_ITEMS_COUNT 4
 
 int end_game(uint32_t *knobs, struct player **players, size_t size, unsigned short int loser) {
-  draw_end_game();
+  draw_end_game(players, size);
   display_refresh();
   knob_bounce(knobs);
   while (knob_press(knobs)) {
     *knobs = update_knobs();
-  }; // todo: bud vratit do menu vzdy nebo nechat vybrat
+  };
   return 0;
 }
 
 void show_difficulty(int active_menu_item) {
   basic_window_draw();
   MenuItem menu_items[] = {
-      {171, 100, "Easy", 4},
-      {171, 150, "Medium", 6},
-      {171, 200, "Hard", 4},
-      {171, 250, "Extreme", 7}};
+      {171, 100, "EASY", 4},
+      {171, 150, "MEDIUM", 6},
+      {171, 200, "HARD", 4},
+      {171, 250, "EXTREME", 7}};
   draw_menu_list(menu_items, active_menu_item, 4);
 }
 
@@ -57,10 +57,10 @@ void draw_menu_list(MenuItem *menu_items, int active_menu_item, int menu_items_c
 void show_gamemode(int active_menu_item) {
   basic_window_draw();
   MenuItem menu_items[] = {
-      {171, 100, "SinglePlayer", 12},
-      {171, 150, "MultiPlayer", 11},
+      {171, 100, "SINGLE", 6},
+      {171, 150, "MULTI", 5},
       {171, 200, "AI", 2},
-      {171, 250, "Back", 4}};
+      {171, 250, "<-BACK", 6}};
   draw_menu_list(menu_items, active_menu_item, 4);
 }
 
@@ -82,9 +82,9 @@ void gamemode_control(uint32_t *knobs, struct settings *settings) {
 void show_map(int active_menu_item) {
   basic_window_draw();
   MenuItem menu_items[] = {
-      {171, 100, "Classic", 7},
-      {171, 150, "Borders", 7},
-      {171, 200, "Maze", 4}};
+      {171, 100, "EMPTY", 5},
+      {171, 150, "BORDER", 6},
+      {171, 200, "MAZE", 4}};
   draw_menu_list(menu_items, active_menu_item, 3);
 }
 
