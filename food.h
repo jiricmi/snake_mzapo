@@ -5,7 +5,8 @@
 #ifndef APO_PROJECT_FOOD_H
 #define APO_PROJECT_FOOD_H
 
-void create_food();
 extern int food[2];
+
+void create_food();
 
 #endif //APO_PROJECT_FOOD_H

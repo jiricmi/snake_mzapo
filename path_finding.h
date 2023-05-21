@@ -4,6 +4,7 @@
 
 #ifndef APO_PROJECT__PATH_FINDING_H
 #define APO_PROJECT__PATH_FINDING_H
+
 #include "player.h"
 
 void find_best_direction(struct player *player);
