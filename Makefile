@@ -13,7 +13,7 @@ SOURCES = start_semestralka.c mzapo_phys.c mzapo_parlcd.c serialize_lock.c snake
 SOURCES += font_prop14x16.c font_rom8x16.c periferial_module.c draw_tools.c window_module.c settings.c game_selector.c
 SOURCES += path_finding.c
 TARGET_EXE = snake_semestralwork
-TARGET_IP ?= 192.168.223.167
+TARGET_IP ?= 192.168.223.131
 ifeq ($(TARGET_IP),)
 ifneq ($(filter debug run,$(MAKECMDGOALS)),)
 $(warning The target IP address is not set)

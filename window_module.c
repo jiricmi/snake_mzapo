@@ -21,7 +21,7 @@ int end_game(uint32_t *knobs, struct player **players, size_t size, unsigned sho
     while (knob_press(knobs, RED_KNOB) && knob_press(knobs, BLUE_KNOB)) {
         *knobs = update_knobs();
     };
-    if (knob_press(knobs, RED_KNOB)) {
+    if (knob_press(knobs, BLUE_KNOB)) {
         return 0;
     }
     return 1;
